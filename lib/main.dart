@@ -2544,6 +2544,83 @@ Widget build(BuildContext context) {
                             "पता: $dropAddr • किसान को देय: ₹${amt.toStringAsFixed(0)}",
                             style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
                           ),
+                         const SizedBox(height: 8),
+Builder(
+  builder: (_) {
+    final int step = (st == "delivered")
+        ? 4
+        : (st == "in_transit")
+            ? 3
+            : (st == "packed_ready")
+                ? 2
+                : 1;
+    final String prefDate = (ord['preferredDate'] ?? 'तय तारीख').toString();
+    final bool isMiniOrder = (ord['isMiniBulk'] == true) || ((ord['pieces'] is num) && (ord['pieces'] as num) >= 21);
+    final bool isHomeOrder = ord['node'] == 'home';
+
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "📅 पसंदीदा डिलीवरी: $prefDate",
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black87),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: isMiniOrder ? const Color(0xFFDCFCE7) : const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  isMiniOrder
+                      ? "मिनी-बल्क: तय तारीख"
+                      : (isHomeOrder ? "सिंगल होम डिलीवरी" : "बस स्टैंड/मुख्य पॉइंट"),
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.bold,
+                    color: isMiniOrder ? const Color(0xFF15803D) : const Color(0xFF1D4ED8),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(child: Container(height: 4, color: step >= 1 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
+              const SizedBox(width: 3),
+              Expanded(child: Container(height: 4, color: step >= 2 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
+              const SizedBox(width: 3),
+              Expanded(child: Container(height: 4, color: step >= 3 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
+              const SizedBox(width: 3),
+              Expanded(child: Container(height: 4, color: step >= 4 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text("1. बुक", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+              Text("2. पैक", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+              Text("3. रास्ते में", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+              Text("4. डिलीवर", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+            ],
+          ),
+        ],
+      ),
+    );
+  },
+),
                           if (!isSelf && vehNo.isNotEmpty && st != 'delivered') ...[
                             const SizedBox(height: 8),
                             Container(
