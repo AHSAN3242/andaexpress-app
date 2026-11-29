@@ -2486,7 +2486,9 @@ Widget build(BuildContext context) {
                   final String st = (ord["status"] ?? "booked").toString();
                   final String mode = (ord["mode"] ?? "").toString();
                   final String dMode = (ord["dispatchMode"] ?? "").toString();
-                  final String dropAddr = (ord["dropAddress"] ?? "").toString();
+                  final String cPickupLoc = (ord["commuterPickupLoc"] ?? "").toString().trim();
+final String rawDropAddr = (ord["dropAddress"] ?? "").toString();
+final String dropAddr = cPickupLoc.isNotEmpty ? cPickupLoc : rawDropAddr;
                   final bool isSelf = (mode == "pickup" ||
                       mode == "self" ||
                       dMode == "farm_pickup" ||
@@ -2544,7 +2546,23 @@ Widget build(BuildContext context) {
                             "पता: $dropAddr • किसान को देय: ₹${amt.toStringAsFixed(0)}",
                             style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
                           ),
-                                              if (!isSelf) ...[
+                                             if (!isSelf && cPickupLoc.isNotEmpty) ...[
+  const SizedBox(height: 5),
+  Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFFBEB),
+      borderRadius: BorderRadius.circular(6),
+      border: Border.all(color: const Color(0xFFF59E0B)),
+    ),
+    child: Text(
+      "📍 कम्यूटर अंतिम डिलीवरी/पिकअप पॉइंट: $cPickupLoc (मूल पता: $rawDropAddr)",
+      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+    ),
+  ),
+],
+                          if (!isSelf) ...[
                         const SizedBox(height: 5),
                         Builder(
                           builder: (_) {
