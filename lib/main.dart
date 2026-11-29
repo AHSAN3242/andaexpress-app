@@ -1947,7 +1947,10 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
   }
     @override
     int _bottomTabIdx = 0;
-
+String _selectedRoleMode = "buyer";
+String _homeSearchQuery = "";
+String _homeCatFilter = "सभी";
+  
   void _openMarketplacePage() {
     Navigator.push(
       context,
@@ -2439,10 +2442,6 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
       ],
     );
   }
-
-  String _selectedRoleMode = "buyer";
-String _homeSearchQuery = "";
-String _homeCatFilter = "सभी";
 
 @override
 Widget build(BuildContext context) {
