@@ -2544,7 +2544,40 @@ Widget build(BuildContext context) {
                             "पता: $dropAddr • किसान को देय: ₹${amt.toStringAsFixed(0)}",
                             style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
                           ),
-                         const SizedBox(height: 8),
+                                              if (!isSelf) ...[
+                        const SizedBox(height: 5),
+                        Builder(
+                          builder: (_) {
+                            final num refAmt = (ord['refundAmt'] is num)
+                                ? ord['refundAmt']
+                                : ((ord['onewayFare'] is num) ? ord['onewayFare'] : 0);
+                            if (refAmt <= 0) return const SizedBox.shrink();
+                            final bool isDone = (st == 'delivered');
+                            return Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: isDone ? const Color(0xFFDCFCE7) : const Color(0xFFFEF9C3),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: isDone ? const Color(0xFF16A34A) : const Color(0xFFFACC15),
+                                ),
+                              ),
+                              child: Text(
+                                isDone
+                                    ? "✅ वापसी किराया बचत ₹${refAmt.toStringAsFixed(0)} आपके ऐप वॉलेट में रिफंड हो गया है!"
+                                    : "💰 वापसी किराया बचत: ₹${refAmt.toStringAsFixed(0)} (डिलीवरी पूर्ण होने पर ऐप वॉलेट में रिफंड होगा)",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDone ? const Color(0xFF15803D) : const Color(0xFF854D0E),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                          const SizedBox(height: 8),
 Builder(
   builder: (_) {
     final int step = (st == "delivered")
