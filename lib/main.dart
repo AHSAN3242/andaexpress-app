@@ -3822,8 +3822,11 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                     "15 Min WhatsApp Alert भेजें",
                     style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
                   ),
-                  onPressed: () {
-                                                     final String savedLoc = (ord['commuterPickupLoc'] ?? ord['dropAddress'] ?? '').toString();
+                      onPressed: () {
+  setState(() {
+    ord['sent15MinAlert'] = true;
+  });
+                        final String savedLoc = (ord['commuterPickupLoc'] ?? ord['dropAddress'] ?? '').toString();
                                   final warnMsg = "⚠️ *हाई-वॉल्यूम अलर्ट:* कम्यूटर 15 मिनट में डिलीवरी पॉइंट पर पहुँच रहा है।\n📍 *डिलीवरी / पिकअप लोकेशन:* $savedLoc\nकृपया ठीक इसी जगह पर डिलीवरी के लिए हाजिर रहें और किसान को देय राशि ₹${codAmt.toStringAsFixed(0)} UPI तैयार रखें।";
                     launchWhatsApp(ord['buyerPhone'] as String, warnMsg);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("ग्राहक को 15-मिनट WhatsApp चेतावनी भेज दी गई!")));
@@ -4099,6 +4102,7 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                         final bool hasBuyerTickedVehicle = ord['buyerConfirmedVehicle'] == true;
                         bool isVehicleVerifiedByBuyer = !hasVehBox || (ord['isVehicleVerified'] == true);
                           bool isFarmerPaymentNotified = (ord['farmerPaymentNotified'] == true) || (ord['farmerPaymentVerified'] == true);
+                            final bool has15MinAlert = ord['sent15MinAlert'] == true;
                                                               
                         showDialog(
                           context: context,
@@ -4139,28 +4143,39 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                                                 textAlign: TextAlign.center,
                                               ),
                                             ],
-                                                                                  CheckboxListTile(
-                                        dense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                        activeColor: const Color(0xFF15803D),
-                                        value: hasBuyerTickedVehicle ? isVehicleVerifiedByBuyer : false,
-                                        onChanged: hasBuyerTickedVehicle
-                                            ? (val) {
-                                                setDState(() {
-                                                  isVehicleVerifiedByBuyer = val ?? false;
-                                                });
-                                              }
-                                            : null,
-                                        title: Text(
-                                          hasBuyerTickedVehicle
-                                              ? "✅ ग्राहक ने अपने ऐप से वाहन ($recordedVeh) की पुष्टि कर दी है — अब यहाँ टिक करें"
-                                              : "🔒 लॉक: पहले ग्राहक को उनके ऐप में वाहन नंबर ($recordedVeh) पर टिक करने दें, तभी यह बॉक्स खुलेगा",
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: hasBuyerTickedVehicle ? Colors.black87 : Colors.red.shade700,
-                                                                                  ),
-                                      ),
+                                                                                  Container(
+  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+  decoration: BoxDecoration(
+    color: hasBuyerTickedVehicle ? const Color(0xFFDCFCE7) : const Color(0xFFFEF2F2),
+    borderRadius: BorderRadius.circular(8),
+    border: Border.all(
+      color: hasBuyerTickedVehicle ? const Color(0xFF16A34A) : const Color(0xFFEF4444),
+    ),
+  ),
+  child: Row(
+    children: [
+      Icon(
+        hasBuyerTickedVehicle ? Icons.check_box : Icons.lock_clock,
+        color: hasBuyerTickedVehicle ? const Color(0xFF15803D) : Colors.red.shade700,
+        size: 20,
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          hasBuyerTickedVehicle
+              ? "✅ ग्राहक ने अपने ऐप से वाहन ($recordedVeh) की पुष्टि कर दी है (ऑटो-सत्यापित)"
+              : "🔒 लॉक: पहले ग्राहक को उनके ऐप में वाहन नंबर ($recordedVeh) पर टिक करने दें",
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: hasBuyerTickedVehicle ? const Color(0xFF15803D) : Colors.red.shade700,
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
                                     ),
                                   ],
                                 ),
@@ -4197,21 +4212,31 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
 SizedBox(
   width: double.infinity,
   child: ElevatedButton.icon(
-    style: ElevatedButton.styleFrom(
-      backgroundColor: isFarmerPaymentNotified ? const Color(0xFF15803D) : const Color(0xFF25D366),
-      foregroundColor: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-    ),
-    icon: Icon(isFarmerPaymentNotified ? Icons.check_circle : Icons.notifications_active, size: 18),
-    label: Text(
-      isFarmerPaymentNotified
-          ? "✅ किसान को पेमेंट पुष्टि मैसेज भेजा जा चुका है"
-          : "📲 किसान को WhatsApp पर पेमेंट अलर्ट भेजें (अनिवाय *)",
-      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
-    ),
-    onPressed: () {
-      setDState(() {
+  style: ElevatedButton.styleFrom(
+    backgroundColor: !has15MinAlert
+        ? Colors.grey.shade400
+        : (isFarmerPaymentNotified ? const Color(0xFF15803D) : const Color(0xFFF25D36)),
+    foregroundColor: Colors.white,
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  ),
+  icon: Icon(
+    !has15MinAlert
+        ? Icons.lock_outline
+        : (isFarmerPaymentNotified ? Icons.check_circle : Icons.notifications_active),
+    size: 18,
+  ),
+  label: Text(
+    !has15MinAlert
+        ? "🔒 पहले ग्राहक को 15 Min WhatsApp Alert भेजें"
+        : (isFarmerPaymentNotified
+            ? "✅ किसान को पेमेंट पुष्टि मैसेज भेजा जा चुका है"
+            : "🔔 किसान को WhatsApp पर पेमेंट अलर्ट भेजें (अनिवार्य *)"),
+    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+  ),
+  onPressed: !has15MinAlert
+      ? null
+      : () {
         isFarmerPaymentNotified = true;
         ord['farmerPaymentNotified'] = true;
       });
