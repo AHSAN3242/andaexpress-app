@@ -4212,42 +4212,43 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
 SizedBox(
   width: double.infinity,
   child: ElevatedButton.icon(
-  style: ElevatedButton.styleFrom(
-    backgroundColor: !has15MinAlert
-        ? Colors.grey.shade400
-        : (isFarmerPaymentNotified ? const Color(0xFF15803D) : const Color(0xFFF25D36)),
-    foregroundColor: Colors.white,
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-  ),
-  icon: Icon(
-    !has15MinAlert
-        ? Icons.lock_outline
-        : (isFarmerPaymentNotified ? Icons.check_circle : Icons.notifications_active),
-    size: 18,
-  ),
-  label: Text(
-    !has15MinAlert
-        ? "🔒 पहले ग्राहक को 15 Min WhatsApp Alert भेजें"
-        : (isFarmerPaymentNotified
-            ? "✅ किसान को पेमेंट पुष्टि मैसेज भेजा जा चुका है"
-            : "🔔 किसान को WhatsApp पर पेमेंट अलर्ट भेजें (अनिवार्य *)"),
-    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
-  ),
-  onPressed: !has15MinAlert
-      ? null
-      : () {
-        isFarmerPaymentNotified = true;
-        ord['farmerPaymentNotified'] = true;
-      });
-      final String fPayMsg = "🔔 *ANDA EXPRESS — हाई-वॉल्यूम पेमेंट पुष्टि अलर्ट!*\n"
-          "ग्राहक ने ऑर्डर नं: ${ord['id']} (${ord['product']}) के लिए ₹${amt.toStringAsFixed(0)} का भुगतान कर दिया है।\n"
-          "कृपया तुरंत अपना UPI ऐप चेक कर पेमेंट कन्फ़र्म करें ताकि कम्यूटर OTP डालकर डिलीवरी पूरी कर सके।";
-      launchWhatsApp((ord['farmerPhone'] ?? '').toString(), fPayMsg);
-    },
+    style: ElevatedButton.styleFrom(
+      backgroundColor: !has15MinAlert
+          ? Colors.grey.shade400
+          : (isFarmerPaymentNotified ? const Color(0xFF15803D) : const Color(0xFFF25D36)),
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+    icon: Icon(
+      !has15MinAlert
+          ? Icons.lock_outline
+          : (isFarmerPaymentNotified ? Icons.check_circle : Icons.notifications_active),
+      size: 18,
+    ),
+    label: Text(
+      !has15MinAlert
+          ? "🔒 पहले ग्राहक को 15 Min WhatsApp Alert भेजें"
+          : (isFarmerPaymentNotified
+              ? "✅ किसान को पेमेंट पुष्टि मैसेज भेजा जा चुका है"
+              : "🔔 किसान को WhatsApp पर पेमेंट अलर्ट भेजें (अनिवार्य *)"),
+      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+    ),
+    onPressed: !has15MinAlert
+        ? null
+        : () {
+            setState(() {
+              isFarmerPaymentNotified = true;
+              ord['farmerPaymentNotified'] = true;
+            });
+            final String fPayMsg = "🔔 *ANDA EXPRESS - हाई-वॉल्यूम पेमेंट पुष्टि अलर्ट:*\n"
+                "ग्राहक ने ऑर्डर नं: ${ord['id']} (${ord['product']}) के लिए ₹${amt.toStringAsFixed(0)} का भुगतान कर दिया है।\n"
+                "कृपया तुरंत अपना UPI ऐप चेक कर पेमेंट कन्फ़र्म करें ताकि कम्यूटर OTP डालकर डिलीवरी पूरी कर सकें।";
+            launchWhatsApp((ord['farmerPhone'] ?? '').toString(), fPayMsg);
+          },
   ),
 ),
-  ),
+  
     const SizedBox(height: 12),
                                       const Divider(),
                                       Text(
