@@ -4170,17 +4170,17 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
             fontWeight: FontWeight.bold,
             color: hasBuyerTickedVehicle ? const Color(0xFF15803D) : Colors.red.shade700,
           ),
-        ),
-      ),
+                ),
+     ),
     ],
+    ),
   ),
-),
-
-                                    ),
-                                  ],
-                                ),
-                              ),
-                                 ],
+            ],
+          ),
+        ),
+      ],
+                                          
+                                
                                     const SizedBox(height: 10),
                                       Container(
                                         padding: const EdgeInsets.all(8),
