@@ -3893,7 +3893,7 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                                             actions: [
                                               TextButton(onPressed: () => Navigator.pop(lCtx), child: const Text("रद्द करें", style: TextStyle(color: Colors.grey))),
                                               ElevatedButton(
-                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6B21A8), foregroundColor: Colors.white),
+                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF9F2089), foregroundColor: Colors.white),
                                                 onPressed: canBook
                                                     ? () {
                                                         final String pLoc = locCtl.text.trim();
