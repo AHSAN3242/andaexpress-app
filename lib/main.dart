@@ -1097,10 +1097,39 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                 ),
               const Divider(),
               Text("कुल सामग्री: ${_cartItems.length} प्रकार (कुल $totalUnits नग/क्रेट)", style: const TextStyle(fontWeight: FontWeight.bold)),
-              ..._cartItems.map((ci) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text("• ${ci['item']}: ${ci['qty']} ${ci['unitType']} = ₹${ci['total']}", style: const TextStyle(fontSize: 12)),
-              )),
+            ..._cartItems.asMap().entries.map((entry) {
+  final idx = entry.key;
+  final ci = entry.value;
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            "• ${ci['item']}: ${ci['qty']} ${ci['unitType']} = ₹${ci['total']}",
+            style: const TextStyle(fontSize: 12),
+          ),
+        ),
+        InkWell(
+          onTap: () {
+            setState(() {
+              _cartItems.removeAt(idx);
+            });
+            if (_cartItems.isEmpty) {
+              Navigator.pop(ctx);
+            } else {
+              setMState(() {});
+            }
+          },
+          child: const Padding(
+            padding: EdgeInsets.all(4),
+            child: Icon(Icons.delete_outline, color: Colors.red, size: 18),
+          ),
+        ),
+      ],
+    ),
+  );
+}),
               const SizedBox(height: 6),
               Text("📍 स्रोत फार्म: ${_cartItems.first['farm']} (${maxDistanceKm.toStringAsFixed(1)} किमी)", style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
                                      const Text("📅 पसंदीदा डिलीवरी तारीख चुनें (जिस दिन आपको माल चाहिए):", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
@@ -4215,7 +4244,7 @@ SizedBox(
     style: ElevatedButton.styleFrom(
       backgroundColor: !has15MinAlert
           ? Colors.grey.shade400
-          : (isFarmerPaymentNotified ? const Color(0xFF15803D) : const Color(0xFFF25D36)),
+          : (isFarmerPaymentNotified ? const Color(0xFF15803D) : const Color(0xFF9F2089)),
       foregroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(vertical: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -4237,10 +4266,11 @@ SizedBox(
     onPressed: !has15MinAlert
         ? null
         : () {
-            setState(() {
-              isFarmerPaymentNotified = true;
-              ord['farmerPaymentNotified'] = true;
-            });
+            setDState(() {
+  isFarmerPaymentNotified = true;
+  ord['farmerPaymentNotified'] = true;
+});
+setState(() {});
             final String fPayMsg = "🔔 *ANDA EXPRESS - हाई-वॉल्यूम पेमेंट पुष्टि अलर्ट:*\n"
                 "ग्राहक ने ऑर्डर नं: ${ord['id']} (${ord['product']}) के लिए ₹${amt.toStringAsFixed(0)} का भुगतान कर दिया है।\n"
                 "कृपया तुरंत अपना UPI ऐप चेक कर पेमेंट कन्फ़र्म करें ताकि कम्यूटर OTP डालकर डिलीवरी पूरी कर सकें।";
