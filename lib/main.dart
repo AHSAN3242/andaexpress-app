@@ -2471,12 +2471,12 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
     );
   }
 
-  Widget _buildProfileTab() {
+    Widget _buildProfileTab() {
     final p = AppState.userProfile;
     final String uid = "AE-${widget.phone.length >= 4 ? widget.phone.substring(widget.phone.length - 4) : '1001'}";
     p["userId"] = uid;
 
-    String profileRole = p["activeProfileTab"] ?? _selectedRoleMode; // buyer, seller, commuter
+    String profileRole = p["activeProfileTab"] ?? _selectedRoleMode;
 
     final nameCtl = TextEditingController(text: p["fullName"] ?? "");
     final shopCtl = TextEditingController(text: p["shopOrFarmName"] ?? "");
@@ -2500,6 +2500,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
     String selHandover = p["marketplaceHandover"] ?? "bus_stop";
     bool canReturnLoad = p["canCarryReturnLoad"] ?? true;
     bool showAdminBox = false;
+    bool isEditing = (p["isSaved"] != true);
 
     return StatefulBuilder(
       builder: (ctx, setPState) {
@@ -2555,7 +2556,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
         return ListView(
           padding: const EdgeInsets.all(14),
           children: [
-            // 1. Top 3 Role Switch Buttons (Testing & Admin Control)
+            // 1. Top 3 Role Switch Buttons
             Row(
               children: [
                 roleSwitchBtn("buyer", "ग्राहक", Icons.shopping_bag_outlined),
@@ -2568,97 +2569,120 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
 
             const SizedBox(height: 10),
 
-            // 2. Clean Identity Header with Photo Upload & Admin Toggle
+            // 2. Identity Header Card with Lock Status & Edit Button
             Card(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Row(
+                child: Column(
                   children: [
-                    GestureDetector(
-                      onTap: () async {
-                        final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 75);
-                        if (picked != null) {
-                          setPState(() {
-                            p["photoPath"] = picked.path;
-                          });
-                        }
-                      },
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          CircleAvatar(
-                            radius: 28,
-                            backgroundColor: const Color(0xFF15803D),
-                            backgroundImage: (photoPath != null && photoPath.isNotEmpty)
-                                ? FileImage(File(photoPath))
-                                : null,
-                            child: (photoPath == null || photoPath.isEmpty)
-                                ? const Icon(Icons.person, color: Colors.white, size: 30)
-                                : null,
-                          ),
-                          Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF9F2089),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.camera_alt, size: 12, color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            nameCtl.text.trim().isEmpty ? "अंडा एक्सप्रेस सदस्य" : nameCtl.text.trim(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            "मोबाइल: ${widget.phone} | ID: $uid",
-                            style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
-                          ),
-                          const SizedBox(height: 5),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: (p["isVerified"] == true)
-                                  ? const Color(0xFFDCFCE7)
-                                  : const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              profileRole == "buyer"
-                                  ? "🛍️ सक्रिय मोड: ग्राहक प्रोफ़ाइल"
-                                  : (profileRole == "seller"
-                                      ? "🌾 सक्रिय मोड: किसान / मार्केटप्लेस सेलर"
-                                      : "🛵 सक्रिय मोड: कम्यूटर डिलीवरी पार्टनर"),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.bold,
-                                color: (p["isVerified"] == true)
-                                    ? const Color(0xFF15803D)
-                                    : const Color(0xFFB45309),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: !isEditing
+                              ? null
+                              : () async {
+                                  final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 75);
+                                  if (picked != null) {
+                                    setPState(() {
+                                      p["photoPath"] = picked.path;
+                                    });
+                                  }
+                                },
+                          child: Stack(
+                            alignment: Alignment.bottomRight,
+                            children: [
+                              CircleAvatar(
+                                radius: 28,
+                                backgroundColor: const Color(0xFF15803D),
+                                backgroundImage: (photoPath != null && photoPath.isNotEmpty)
+                                    ? FileImage(File(photoPath))
+                                    : null,
+                                child: (photoPath == null || photoPath.isEmpty)
+                                    ? const Icon(Icons.person, color: Colors.white, size: 30)
+                                    : null,
                               ),
-                            ),
+                              if (isEditing)
+                                Container(
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFF9F2089),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.camera_alt, size: 12, color: Colors.white),
+                                ),
+                            ],
                           ),
-                        ],
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                nameCtl.text.trim().isEmpty ? "अंडा एक्सप्रेस सदस्य" : nameCtl.text.trim(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "मोबाइल: ${widget.phone} | ID: $uid",
+                                style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                              ),
+                              const SizedBox(height: 5),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: !isEditing ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  !isEditing
+                                      ? "🔒 प्रोफ़ाइल सेव व लॉक है (एडिट करने के लिए नीचे बटन दबाएं)"
+                                      : "✏️ एडिट मोड चालू है — विवरण भरकर सेव करें",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: !isEditing ? const Color(0xFF15803D) : const Color(0xFFB45309),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: "Admin Settings",
+                          icon: Icon(Icons.admin_panel_settings,
+                              color: showAdminBox ? const Color(0xFF9F2089) : Colors.grey),
+                          onPressed: () => setPState(() => showAdminBox = !showAdminBox),
+                        ),
+                      ],
+                    ),
+                    if (!isEditing) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF9F2089),
+                            side: const BorderSide(color: Color(0xFF9F2089), width: 1.4),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          icon: const Icon(Icons.edit, size: 18),
+                          label: const Text("प्रोफ़ाइल एडिट करें (Edit Profile)",
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          onPressed: () {
+                            setPState(() {
+                              isEditing = true;
+                              p["isSaved"] = false;
+                            });
+                          },
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: "Admin Settings",
-                      icon: Icon(Icons.admin_panel_settings,
-                          color: showAdminBox ? const Color(0xFF9F2089) : Colors.grey),
-                      onPressed: () => setPState(() => showAdminBox = !showAdminBox),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -2715,348 +2739,392 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
 
             const SizedBox(height: 10),
 
-            // 3. Common Identity & Location Section (For All Roles)
-            Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+            // Locked / Editable Form Wrapper
+            AbsorbPointer(
+              absorbing: !isEditing,
+              child: Opacity(
+                opacity: isEditing ? 1.0 : 0.72,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("1. व्यक्तिगत व लोकेशन विवरण",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D))),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: nameCtl,
-                      decoration: const InputDecoration(labelText: "पूरा नाम (बैंक खाते के अनुसार) *", border: OutlineInputBorder(), isDense: true),
-                    ),
-                    if (profileRole == "seller") ...[
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: shopCtl,
-                        decoration: const InputDecoration(labelText: "फ़ार्म / दुकान / किचन का नाम *", border: OutlineInputBorder(), isDense: true),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: emailCtl,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(labelText: "ईमेल ID (रसीद व अलर्ट के लिए)", border: OutlineInputBorder(), isDense: true),
-                    ),
-                    const SizedBox(height: 8),
-                    DropdownButtonFormField<String>(
-                      value: selArea,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: "क्षेत्र का प्रकार", border: OutlineInputBorder(), isDense: true),
-                      items: const [
-                        DropdownMenuItem(value: "गाँव (Village)", child: Text("गाँव (Village)", overflow: TextOverflow.ellipsis)),
-                        DropdownMenuItem(value: "शहर (City)", child: Text("शहर (City)", overflow: TextOverflow.ellipsis)),
-                      ],
-                      onChanged: (v) => setPState(() => selArea = v!),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: TextField(
-                            controller: cityCtl,
-                            decoration: const InputDecoration(labelText: "मुख्य शहर / तहसील *", border: OutlineInputBorder(), isDense: true),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: pinCtl,
-                            keyboardType: TextInputType.number,
-                            maxLength: 6,
-                            decoration: const InputDecoration(labelText: "पिनकोड *", counterText: "", border: OutlineInputBorder(), isDense: true),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: stopCtl,
-                      decoration: InputDecoration(
-                        labelText: profileRole == "buyer"
-                            ? "डिलीवरी पता / नज़दीकी बस स्टॉप *"
-                            : "नज़दीकी बस स्टॉप / मुख्य पिकअप पॉइंट *",
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                    ),
-                    if (profileRole != "buyer") ...[
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: idLast4Ctl,
-                        keyboardType: TextInputType.number,
-                        maxLength: 4,
-                        decoration: const InputDecoration(
-                          labelText: "सरकारी ID सत्यापन - अंतिम 4 अंक (वैकल्पिक)",
-                          counterText: "",
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-
-            // 4A. Seller / Marketplace Specific Section
-            if (profileRole == "seller") ...[
-              const SizedBox(height: 10),
-              Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text("2. विक्रेता व मार्केटप्लेस हैंडओवर सेटिंग",
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF9F2089))),
-                      const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        value: selHandover,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: "सामान हैंडओवर प्राथमिकता", border: OutlineInputBorder(), isDense: true),
-                        items: const [
-                          DropdownMenuItem(
-                            value: "bus_stop",
-                            child: Text("🚏 नज़दीकी बस स्टॉप पर दे सकता हूँ (किफ़ायती)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
-                          ),
-                          DropdownMenuItem(
-                            value: "doorstep",
-                            child: Text("🏠 मेरी दुकान/घर से आकर पिकअप करना होगा", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
-                          ),
-                        ],
-                        onChanged: (v) => setPState(() => selHandover = v!),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-
-            // 4B. Commuter Specific Section
-            if (profileRole == "commuter") ...[
-              const SizedBox(height: 10),
-              Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text("2. कम्यूटर यात्रा साधन व रूट विवरण",
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF9F2089))),
-                      const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
-                        value: selTravel,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: "यात्रा का साधन (Travel Mode) *", border: OutlineInputBorder(), isDense: true),
-                        items: const [
-                          DropdownMenuItem(
-                            value: "two_wheeler",
-                            child: Text("🏍️ खुद की टू-व्हीलर (डोर-टू-डोर पिकअप)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
-                          ),
-                          DropdownMenuItem(
-                            value: "four_wheeler",
-                            child: Text("🚗 फ़ोर-व्हीलर / पिकअप (भारी सामान)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
-                          ),
-                          DropdownMenuItem(
-                            value: "bus",
-                            child: Text("🚌 बस यात्रा (बस स्टॉप टू बस स्टॉप)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
-                          ),
-                          DropdownMenuItem(
-                            value: "train",
-                            child: Text("🚆 ट्रेन / शेयरिंग ऑटो (स्टेशन / स्टैंड)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
-                          ),
-                        ],
-                        onChanged: (v) => setPState(() => selTravel = v!),
-                      ),
-                 const SizedBox(height: 8),
-                      TextField(
-                        controller: vehNoCtl,
-                        textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
-                          labelText: "वाहन नंबर / लाइसेंस नंबर (यदि लागू हो)",
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: routeCtl,
-                        decoration: const InputDecoration(
-                          labelText: "दैनिक आवाजाही रूट (उदा. गाँव A ➔ शहर B)",
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        activeColor: const Color(0xFF15803D),
-                        title: const Text("वापसी में शहर से गाँव का सामान ला सकते हैं",
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                        value: canReturnLoad,
-                        onChanged: (v) => setPState(() => canReturnLoad = v),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 10),
-
-            // 5. Payment, Bank & Auto-Generated Secure QR Scanner
-            Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      profileRole == "buyer"
-                          ? "2. रिफंड व वॉलेट निकासी (UPI / बैंक)"
-                          : "3. पेमेंट प्राप्ति, बैंक व सुरक्षित QR स्कैनर",
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D)),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text("🛡️ सुरक्षा: UPI ID डालने पर ऐप स्वयं सत्यापित QR स्कैनर बनाएगा।",
-                        style: TextStyle(fontSize: 11, color: Colors.black54)),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: upiCtl,
-                      onChanged: (_) => setPState(() {}),
-                      decoration: const InputDecoration(
-                        labelText: "आपकी UPI ID (उदा. 9876543210@upi) *",
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: bankHolderCtl,
-                      decoration: const InputDecoration(labelText: "बैंक खाताधारक का नाम", border: OutlineInputBorder(), isDense: true),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: TextField(
-                            controller: bankAccCtl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: "बैंक अकाउंट नंबर", border: OutlineInputBorder(), isDense: true),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: bankIfscCtl,
-                            textCapitalization: TextCapitalization.characters,
-                            decoration: const InputDecoration(labelText: "IFSC कोड", border: OutlineInputBorder(), isDense: true),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (hasValidUpi) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF16A34A)),
-                        ),
+                    // 3. Common Identity & Location Section
+                    Card(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text("✅ आपका ऑटो-जनरेटेड सत्यापित UPI स्कैनर",
-                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
-                            const SizedBox(height: 4),
-                            const Icon(Icons.qr_code_2, size: 95, color: Colors.black87),
-                            Text("ID: $uid  |  UPI: $activeUpi",
-                                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                            const Text("1. व्यक्तिगत व लोकेशन विवरण",
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D))),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: nameCtl,
+                              enabled: isEditing,
+                              decoration: const InputDecoration(labelText: "पूरा नाम (बैंक खाते के अनुसार) *", border: OutlineInputBorder(), isDense: true),
+                            ),
+                            if (profileRole == "seller") ...[
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: shopCtl,
+                                enabled: isEditing,
+                                decoration: const InputDecoration(labelText: "फ़ार्म / दुकान / किचन का नाम *", border: OutlineInputBorder(), isDense: true),
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            TextField(
+                              controller: emailCtl,
+                              enabled: isEditing,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: const InputDecoration(labelText: "ईमेल ID (रसीद व अलर्ट के लिए)", border: OutlineInputBorder(), isDense: true),
+                            ),
+                            const SizedBox(height: 8),
+                            DropdownButtonFormField<String>(
+                              value: selArea,
+                              isExpanded: true,
+                              decoration: const InputDecoration(labelText: "क्षेत्र का प्रकार", border: OutlineInputBorder(), isDense: true),
+                              items: const [
+                                DropdownMenuItem(value: "गाँव (Village)", child: Text("गाँव (Village)", overflow: TextOverflow.ellipsis)),
+                                DropdownMenuItem(value: "शहर (City)", child: Text("शहर (City)", overflow: TextOverflow.ellipsis)),
+                              ],
+                              onChanged: isEditing ? (v) => setPState(() => selArea = v!) : null,
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: TextField(
+                                    controller: cityCtl,
+                                    enabled: isEditing,
+                                    decoration: const InputDecoration(labelText: "मुख्य शहर / तहसील *", border: OutlineInputBorder(), isDense: true),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: TextField(
+                                    controller: pinCtl,
+                                    enabled: isEditing,
+                                    keyboardType: TextInputType.number,
+                                    maxLength: 6,
+                                    decoration: const InputDecoration(labelText: "पिनकोड *", counterText: "", border: OutlineInputBorder(), isDense: true),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            TextField(
+                              controller: stopCtl,
+                              enabled: isEditing,
+                              decoration: InputDecoration(
+                                labelText: profileRole == "buyer"
+                                    ? "डिलीवरी पता / नज़दीकी बस स्टॉप *"
+                                    : "नज़दीकी बस स्टॉप / मुख्य पिकअप पॉइंट *",
+                                border: const OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                            ),
+                            if (profileRole != "buyer") ...[
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: idLast4Ctl,
+                                enabled: isEditing,
+                                keyboardType: TextInputType.number,
+                                maxLength: 4,
+                                decoration: const InputDecoration(
+                                  labelText: "सरकारी ID सत्यापन - अंतिम 4 अंक (वैकल्पिक)",
+                                  counterText: "",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
+                    ),
+
+                    // 4A. Seller Specific Section
+                    if (profileRole == "seller") ...[
+                      const SizedBox(height: 10),
+                      Card(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text("2. विक्रेता व मार्केटप्लेस हैंडओवर सेटिंग",
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF9F2089))),
+                              const SizedBox(height: 8),
+                              DropdownButtonFormField<String>(
+                                value: selHandover,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: "सामान हैंडओवर प्राथमिकता", border: OutlineInputBorder(), isDense: true),
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: "bus_stop",
+                      child: Text("🚏 नज़दीकी बस स्टॉप पर दे सकता हूँ (किफ़ायती)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: "doorstep",
+                                    child: Text("🏠 मेरी दुकान/घर से आकर पिकअप करना होगा", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                                  ),
+                                ],
+                                onChanged: isEditing ? (v) => setPState(() => selHandover = v!) : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
+
+                    // 4B. Commuter Specific Section
+                    if (profileRole == "commuter") ...[
+                      const SizedBox(height: 10),
+                      Card(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text("2. कम्यूटर यात्रा साधन व रूट विवरण",
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF9F2089))),
+                              const SizedBox(height: 8),
+                              DropdownButtonFormField<String>(
+                                value: selTravel,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: "यात्रा का साधन (Travel Mode) *", border: OutlineInputBorder(), isDense: true),
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: "two_wheeler",
+                                    child: Text("🏍️ खुद की टू-व्हीलर (डोर-टू-डोर पिकअप)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: "four_wheeler",
+                                    child: Text("🚗 फ़ोर-व्हीलर / पिकअप (भारी सामान)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: "bus",
+                                    child: Text("🚌 बस यात्रा (बस स्टॉप टू बस स्टॉप)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: "train",
+                                    child: Text("🚆 ट्रेन / शेयरिंग ऑटो (स्टेशन / स्टैंड)", style: TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                                  ),
+                                ],
+                                onChanged: isEditing ? (v) => setPState(() => selTravel = v!) : null,
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: vehNoCtl,
+                                enabled: isEditing,
+                                textCapitalization: TextCapitalization.characters,
+                                decoration: const InputDecoration(
+                                  labelText: "वाहन नंबर / लाइसेंस नंबर (यदि लागू हो)",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: routeCtl,
+                                enabled: isEditing,
+                                decoration: const InputDecoration(
+                                  labelText: "दैनिक आवाजाही रूट (उदा. गाँव A ➔ शहर B)",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                dense: true,
+                                activeColor: const Color(0xFF15803D),
+                                title: const Text("वापसी में शहर से गाँव का सामान ला सकते हैं",
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                value: canReturnLoad,
+                                onChanged: isEditing ? (v) => setPState(() => canReturnLoad = v) : null,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    const SizedBox(height: 10),
+
+                    // 5. Payment, Bank & Auto-Generated Secure QR Scanner
+                    Card(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              profileRole == "buyer"
+                                  ? "2. रिफंड व वॉलेट निकासी (UPI / बैंक)"
+                                  : "3. पेमेंट प्राप्ति, बैंक व सुरक्षित QR स्कैनर",
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D)),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text("🛡️ सुरक्षा: UPI ID डालने पर ऐप स्वयं सत्यापित QR स्कैनर बनाएगा।",
+                                style: TextStyle(fontSize: 11, color: Colors.black54)),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: upiCtl,
+                              enabled: isEditing,
+                              onChanged: (_) => setPState(() {}),
+                              decoration: const InputDecoration(
+                                labelText: "आपकी UPI ID (उदा. 9876543210@upi) *",
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextField(
+                              controller: bankHolderCtl,
+                              enabled: isEditing,
+                              decoration: const InputDecoration(labelText: "बैंक खाताधारक का नाम", border: OutlineInputBorder(), isDense: true),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: TextField(
+                                    controller: bankAccCtl,
+                                    enabled: isEditing,
+                                    keyboardType: TextInputType.number,
+                                    decoration: const InputDecoration(labelText: "बैंक अकाउंट नंबर", border: OutlineInputBorder(), isDense: true),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: TextField(
+                                    controller: bankIfscCtl,
+                                    enabled: isEditing,
+                                    textCapitalization: TextCapitalization.characters,
+                                    decoration: const InputDecoration(labelText: "IFSC कोड", border: OutlineInputBorder(), isDense: true),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (hasValidUpi) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF0FDF4),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: const Color(0xFF16A34A)),
+                                ),
+                                child: Column(
+                                  children: [
+                                    const Text("✅ आपका ऑटो-जनरेटेड सत्यापित UPI स्कैनर",
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+                                    const SizedBox(height: 4),
+                                    const Icon(Icons.qr_code_2, size: 95, color: Colors.black87),
+                                    Text("ID: $uid  |  UPI: $activeUpi",
+                                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
+            const SizedBox(height: 14),
 
-          const SizedBox(height: 14),
-
-            // Save Button
+            // Save OR Edit Action Button at Bottom
             SizedBox(
               width: double.infinity,
               height: 46,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF9F2089),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                icon: const Icon(Icons.verified_user),
-                label: const Text("प्रोफ़ाइल सेव करें", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                onPressed: () {
-                  final u = upiCtl.text.trim().toLowerCase();
-                  if (u.contains("andaexpress") || u.contains("admin")) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        backgroundColor: Colors.red,
-                        content: Text("⚠️ सुरक्षा चेतावनी: कंपनी नाम वाली UPI ID मान्य नहीं है!"),
+              child: isEditing
+                  ? ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF9F2089),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                    );
-                    return;
-                  }
-                  setState(() {
-                    p["activeProfileTab"] = profileRole;
-                    p["fullName"] = nameCtl.text.trim();
-                    p["shopOrFarmName"] = shopCtl.text.trim();
-                    p["email"] = emailCtl.text.trim();
-                    p["areaType"] = selArea;
-                    p["cityOrTaluka"] = cityCtl.text.trim();
-                    p["pincode"] = pinCtl.text.trim();
-                    p["nearestBusStop"] = stopCtl.text.trim();
-                    p["optionalIdLast4"] = idLast4Ctl.text.trim();
-                    p["travelMode"] = selTravel;
-                    p["commuterVehicleNo"] = vehNoCtl.text.trim();
-                    p["dailyRoute"] = routeCtl.text.trim();
-                    p["canCarryReturnLoad"] = canReturnLoad;
-                    p["marketplaceHandover"] = selHandover;
-                    p["bankHolder"] = bankHolderCtl.text.trim();
-                    p["bankAccount"] = bankAccCtl.text.trim();
-                    p["bankIfsc"] = bankIfscCtl.text.trim().toUpperCase();
-                    p["upiId"] = upiCtl.text.trim();
-                    p["isVerified"] = nameCtl.text.trim().isNotEmpty &&
-                        pinCtl.text.trim().length == 6 &&
-                        upiCtl.text.trim().contains("@");
-                  });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      backgroundColor: Color(0xFF15803D),
-                      content: Text("✅ प्रोफ़ाइल अपडेट हो गई!"),
+                      icon: const Icon(Icons.verified_user),
+                      label: const Text("प्रोफ़ाइल सेव करें", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      onPressed: () {
+                        final u = upiCtl.text.trim().toLowerCase();
+                        if (u.contains("andaexpress") || u.contains("admin")) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text("⚠️ सुरक्षा चेतावनी: कंपनी नाम वाली UPI ID मान्य नहीं है!"),
+                            ),
+                          );
+                          return;
+                        }
+                        setState(() {
+                          p["activeProfileTab"] = profileRole;
+                          p["fullName"] = nameCtl.text.trim();
+                          p["shopOrFarmName"] = shopCtl.text.trim();
+                          p["email"] = emailCtl.text.trim();
+                          p["areaType"] = selArea;
+                          p["cityOrTaluka"] = cityCtl.text.trim();
+                          p["pincode"] = pinCtl.text.trim();
+                          p["nearestBusStop"] = stopCtl.text.trim();
+                          p["optionalIdLast4"] = idLast4Ctl.text.trim();
+                          p["travelMode"] = selTravel;
+                          p["commuterVehicleNo"] = vehNoCtl.text.trim();
+                          p["dailyRoute"] = routeCtl.text.trim();
+                          p["canCarryReturnLoad"] = canReturnLoad;
+                          p["marketplaceHandover"] = selHandover;
+                          p["bankHolder"] = bankHolderCtl.text.trim();
+                          p["bankAccount"] = bankAccCtl.text.trim();
+                          p["bankIfsc"] = bankIfscCtl.text.trim().toUpperCase();
+                          p["upiId"] = upiCtl.text.trim();
+                          p["isVerified"] = nameCtl.text.trim().isNotEmpty &&
+                              pinCtl.text.trim().length == 6 &&
+                              upiCtl.text.trim().contains("@");
+                          p["isSaved"] = true;
+                        });
+                        setPState(() {
+                          isEditing = false;
+                        });
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            backgroundColor: Color(0xFF15803D),
+                            content: Text("🔒 प्रोफ़ाइल सेव व लॉक हो गई! बदलाव के लिए 'प्रोफ़ाइल एडिट करें' दबाएं।"),
+                          ),
+                        );
+                      },
+                    )
+                  : ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF15803D),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: const Icon(Icons.edit),
+                      label: const Text("प्रोफ़ाइल एडिट करें (Edit Profile)",
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      onPressed: () {
+                        setPState(() {
+                          isEditing = true;
+                          p["isSaved"] = false;
+                        });
+                      },
                     ),
-                  );
-                },
-              ),
             ),
             const SizedBox(height: 20),
           ],
         );
       },
     );
-  }
-
+    }
+                      
 @override
 Widget build(BuildContext context) {
   if (widget.role == "seller" && _bottomTabIdx == 0 && _selectedRoleMode == "buyer") {
