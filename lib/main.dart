@@ -2011,7 +2011,7 @@ String _homeSearchQuery = "";
 String _homeCatFilter = "सभी";
   
   void _openMarketplacePage() {
-    final List<String> mpCategories = [
+    final mpCategories = [
       "सभी",
       "📱 इलेक्ट्रॉनिक्स",
       "🏍️ व्हीकल",
@@ -2026,7 +2026,7 @@ String _homeCatFilter = "सभी";
     ];
 
     // लचीला मार्केटप्लेस डेटा ढाँचा (आगे चलकर लिस्टिंग फॉर्म व रेट्स यहीं जुड़ेंगे)
-    final List> mpSampleItems = [
+        final mpSampleItems = [
       {
         "title": "ताज़ा हापुस आम (1 दर्जन पेटी)",
         "category": "🍎 फ़्रूट्स",
@@ -3066,7 +3066,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                   child: TextField(
                                     controller: cityCtl,
                                     enabled: isEditing,
-                                    decoration: const InputDecoration(labelText: "मुख्य शहर / तहसील *", border: OutlineInputBorder(), isDense: true),
+                                    decoration: const InputDecoration(labelText: "नज़दीक का मुख्य शहर / तहसील *", border: OutlineInputBorder(), isDense: true),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -3076,7 +3076,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                     enabled: isEditing,
                                     keyboardType: TextInputType.number,
                                     maxLength: 6,
-                                    decoration: const InputDecoration(labelText: "पिनकोड *", counterText: "", border: OutlineInputBorder(), isDense: true),
+                                    decoration: const InputDecoration(labelText: "आपका पिनकोड *", counterText: "", border: OutlineInputBorder(), isDense: true),
                                   ),
                                 ),
                               ],
