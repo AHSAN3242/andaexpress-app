@@ -57,6 +57,7 @@ static String lang = "hi";
   static String adminBank = "SBI Bank • A/C: XXXX1234 • IFSC: SBIN0001234";
 
   // Unified User Profile (Buyer + Farmer + Seller + Commuter + Marketplace)
+   static List marketplaceItems = [];
   static Map<String, dynamic> userProfile = {
     "userId": "AE-USR-1001",
     "fullName": "",
@@ -2009,8 +2010,8 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
 String _selectedRoleMode = "buyer";
 String _homeSearchQuery = "";
 String _homeCatFilter = "सभी";
-  
-  void _openMarketplacePage() {
+
+    void _openMarketplacePage() {
     final mpCategories = [
       "सभी",
       "📱 इलेक्ट्रॉनिक्स",
@@ -2025,49 +2026,116 @@ String _homeCatFilter = "सभी";
       "📦 अदर",
     ];
 
-    // लचीला मार्केटप्लेस डेटा ढाँचा (आगे चलकर लिस्टिंग फॉर्म व रेट्स यहीं जुड़ेंगे)
-        final mpSampleItems = [
-      {
-        "title": "ताज़ा हापुस आम (1 दर्जन पेटी)",
-        "category": "🍎 फ़्रूट्स",
-        "condition": "NEW",
-        "price": 320,
-        "location": "अकोला शहर ➔ पारस गाँव",
-        "deliveryTrack": "commuter", // commuter या self_visit
-        "handover": "बस स्टॉप पर उपलब्ध",
-        "seller": "अकोला फ़्रूट मंडी",
-      },
-      {
-        "title": "शाही पनीर बिरयानी (फुल हांडी)",
-        "category": "🍱 फ़ूड व डिशेज़",
-        "condition": "NEW",
-        "price": 180,
-        "location": "अकोला शहर ➔ गाँव रूट",
-        "deliveryTrack": "commuter",
-        "handover": "दुकान / बस स्टॉप पिकअप",
-        "seller": "ज़ायका किचन",
-      },
-      {
-        "title": "पुराना 1 HP वाटर पंप (चालू हालत)",
-        "category": "📱 इलेक्ट्रॉनिक्स",
-        "condition": "OLD",
-        "price": 2800,
-        "location": "बालापुर तहसील",
-        "deliveryTrack": "self_visit",
-        "handover": "सेलर के पास जाकर चेक करें",
-        "seller": "रमेश कृषि स्टोर",
-      },
-      {
-        "title": "हीरो स्प्लेंडर प्लस (2019 मॉडल)",
-        "category": "🏍️ व्हीकल",
-        "condition": "OLD",
-        "price": 34000,
-        "location": "पारस, ता. बालापुर",
-        "deliveryTrack": "self_visit",
-        "handover": "सेलर विज़िट व सेल्फ़-पिकअप",
-        "seller": "अनिल राज झा",
-      },
-    ];
+    if (AppState.marketplaceItems.isEmpty) {
+      AppState.marketplaceItems.addAll([
+        {
+          "title": "ताज़ा हापुस आम (1 दर्जन पेटी)",
+          "category": "🍎 फ़्रूट्स",
+          "condition": "NEW",
+          "price": 320,
+          "mrp": 450,
+          "location": "अकोला शहर ➔ पारस गाँव",
+          "deliveryTrack": "commuter",
+          "handover": "बस स्टॉप पर उपलब्ध",
+          "seller": "अकोला फ़्रूट मंडी",
+          "desc": "सीधे बगीचे से ताज़ा तोड़े हुए हापुस आम। लाइव GPS सत्यापित पैकिंग।",
+          "imagePath": "",
+          "isLiveGpsPhoto": true,
+        },
+        {
+          "title": "शाही पनीर बिरयानी (फुल हांडी)",
+          "category": "🍱 फ़ूड व डिशेज़",
+          "condition": "NEW",
+          "price": 180,
+          "mrp": 240,
+          "location": "अकोला शहर ➔ गाँव रूट",
+          "deliveryTrack": "commuter",
+          "handover": "दुकान / बस स्टॉप पिकअप",
+          "seller": "ज़ायका किचन",
+          "desc": "ताज़ा गरमा-गरम पनीर दम बिरयानी, रायता व सलाद सहित।",
+          "imagePath": "",
+          "isLiveGpsPhoto": true,
+        },
+        {
+          "title": "पुराना 1 HP वाटर पंप (चालू हालत)",
+          "category": "📱 इलेक्ट्रॉनिक्स",
+          "condition": "OLD",
+          "price": 2800,
+          "mrp": 4500,
+          "location": "बालापुर तहसील",
+          "deliveryTrack": "self_visit",
+          "handover": "सेलर के पास जाकर चेक करें",
+          "seller": "रमेश कृषि स्टोर",
+          "desc": "अच्छी चालू कंडीशन में 1 HP मोटर पंप। मौके पर चलाकर चेक करें।",
+          "imagePath": "",
+          "isLiveGpsPhoto": false,
+        },
+        {
+          "title": "हीरो स्प्लेंडर प्लस (2019 मॉडल)",
+          "category": "🏍️ व्हीकल",
+          "condition": "OLD",
+          "price": 34000,
+          "mrp": 55000,
+          "location": "पारस, ता. बालापुर",
+          "deliveryTrack": "self_visit",
+          "handover": "सेलर विज़िट व सेल्फ़-पिकअप",
+          "seller": "अनिल राज झा",
+          "desc": "सिंगल ओनर, क्लियर काग़ज़ात व बढ़िया माइलेज। खुद आकर देखें।",
+          "imagePath": "",
+          "isLiveGpsPhoto": false,
+        },
+      ]);
+    }
+
+    IconData catIcon(String cat) {
+      if (cat.contains("इलेक्ट्रॉनिक्स")) return Icons.devices_other;
+      if (cat.contains("व्हीकल")) return Icons.two_wheeler;
+      if (cat.contains("फ़ैशन") || cat.contains("क्लोथ्स")) return Icons.checkroom;
+      if (cat.contains("किचन")) return Icons.kitchen;
+      if (cat.contains("फ़ूड")) return Icons.lunch_dining;
+      if (cat.contains("फ़्रूट्स")) return Icons.eco;
+      if (cat.contains("एग्री")) return Icons.agriculture;
+      if (cat.contains("ब्यूटी")) return Icons.face_retouching_natural;
+      return Icons.inventory_2_outlined;
+    }
+
+    Widget buildAdImage(Map item, {double height = 145}) {
+      final String path = (item["imagePath"] ?? "").toString();
+      final String cat = (item["category"] ?? "").toString();
+      if (path.isNotEmpty) {
+        return Image.file(
+          File(path),
+          height: height,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        );
+      }
+      return Container(
+        height: height,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              const Color(0xFF15803D).withOpacity(0.12),
+              const Color(0xFF9F2089).withOpacity(0.10),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(catIcon(cat), size: 44, color: const Color(0xFF15803D)),
+            const SizedBox(height: 6),
+            Text(
+              cat,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54),
+            ),
+          ],
+        ),
+      );
+    }
 
     Navigator.push(
       context,
@@ -2075,11 +2143,11 @@ String _homeCatFilter = "सभी";
         builder: (mCtx) {
           String mpSearch = "";
           String mpCat = "सभी";
-          String mpCondition = "ALL"; // ALL, NEW, OLD
+          String mpCondition = "ALL";
 
           return StatefulBuilder(
             builder: (ctx, setMpState) {
-              final filteredItems = mpSampleItems.where((item) {
+              final filteredItems = AppState.marketplaceItems.where((item) {
                 final title = (item["title"] ?? "").toString().toLowerCase();
                 final cat = (item["category"] ?? "").toString();
                 final cond = (item["condition"] ?? "NEW").toString();
@@ -2092,6 +2160,445 @@ String _homeCatFilter = "सभी";
 
                 return matchSearch && matchCat && matchCond;
               }).toList();
+
+              void openFullAdSheet(Map item) {
+                final bool isNew = item["condition"] == "NEW";
+                final bool isCommuter = item["deliveryTrack"] == "commuter";
+                showModalBottomSheet(
+                  context: ctx,
+                  isScrollControlled: true,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                  ),
+                  builder: (_) => Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: buildAdImage(item, height: 210),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: isNew ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  isNew ? "✨ NEW • ${item['category']}" : "♻️ OLD • ${item['category']}",
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: isNew ? const Color(0xFF15803D) : const Color(0xFFB45309),
+                                  ),
+                                ),
+                              ),
+                              if (item["isLiveGpsPhoto"] == true) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFDBEAFE),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    "📸 Live GPS Verified",
+                                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            item["title"].toString(),
+                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Text(
+                                "₹${item['price']}",
+                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
+                              ),
+                              if ((item["mrp"] ?? 0) > (item["price"] ?? 0)) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  "₹${item['mrp']}",
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    color: Colors.grey,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            (item["desc"] ?? "").toString(),
+                            style: const TextStyle(fontSize: 13, color: Colors.black87, height: 1.35),
+                          ),
+                          const Divider(height: 20),
+                          Text("📍 लोकेशन: ${item['location']}", style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 4),
+                          Text("🏪 विक्रेता: ${item['seller']}", style: const TextStyle(fontSize: 12.5)),
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: isCommuter ? const Color(0xFFF3E8FF) : const Color(0xFFFFF7ED),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              isCommuter
+                                  ? "🛵 कम्यूटर डिलीवरी उपलब्ध: ${item['handover']}"
+                                  : "🤝 सेलर विज़िट व सेल्फ़-पिकअप: ${item['handover']}",
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: isCommuter ? const Color(0xFF9F2089) : const Color(0xFFC2410C),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 46,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF15803D),
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              icon: Icon(isCommuter ? Icons.shopping_cart_checkout : Icons.handshake),
+                              label: Text(
+                                isCommuter ? "ऑर्डर / कार्ट में जोड़ें (आगे रेट सेट होंगे)" : "सेलर से संपर्क / विज़िट बुक करें",
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    backgroundColor: Color(0xFF15803D),
+                                    content: Text("✅ अगला चरण: इसके अंदर कम्यूटर व प्लेटफ़ॉर्म रेट्स जोड़े जाएंगे।"),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              void openAddListingSheet() {
+                String selCat = "🍎 फ़्रूट्स";
+                String selCond = "NEW";
+                String pickedPath = "";
+                bool isLiveCamera = false;
+
+                final titleCtl = TextEditingController();
+                final priceCtl = TextEditingController();
+                final mrpCtl = TextEditingController();
+                final locCtl = TextEditingController(
+                  text: (AppState.userProfile["cityOrTaluka"] ?? "").toString(),
+                );
+                final descCtl = TextEditingController();
+
+                showModalBottomSheet(
+                  context: ctx,
+                  isScrollControlled: true,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                  ),
+                  builder: (sCtx) => StatefulBuilder(
+                    builder: (sCtx2, setSheetState) {
+                      final bool strictLiveCamera =
+                          selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड");
+
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          left: 16,
+                          right: 16,
+                          top: 16,
+                          bottom: MediaQuery.of(sCtx2).viewInsets.bottom + 16,
+                        ),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "➕ नया विज्ञापन / प्रोडक्ट लिस्ट करें",
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF9F2089)),
+                              ),
+                              const SizedBox(height: 10),
+                              DropdownButtonFormField(
+                                value: selCat,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: "कैटेगरी चुनें *",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                items: mpCategories
+                                    .where((e) => e != "सभी")
+                                    .map((c) => DropdownMenuItem(
+                                          value: c,
+                                          child: Text(c, overflow: TextOverflow.ellipsis),
+                                        ))
+                                    .toList(),
+                                onChanged: (v) {
+                                  setSheetState(() {
+                                    selCat = v.toString();
+                                    if (selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड")) {
+                                      selCond = "NEW";
+                                      if (!isLiveCamera) pickedPath = "";
+                                    }
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              if (!strictLiveCamera)
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ChoiceChip(
+                                        label: const Center(child: Text("✨ नया (NEW)")),
+                                        selected: selCond == "NEW",
+                                        selectedColor: const Color(0xFFDCFCE7),
+                                        onSelected: (_) => setSheetState(() => selCond = "NEW"),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: ChoiceChip(
+                                        label: const Center(child: Text("♻️ पुराना (OLD)")),
+                                        selected: selCond == "OLD",
+                                        selectedColor: const Color(0xFFFEF3C7),
+                                        onSelected: (_) => setSheetState(() => selCond = "OLD"),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              const SizedBox(height: 8),
+                              // Photo Capture / Upload Box
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: Colors.grey.shade300),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      strictLiveCamera
+                                          ? "📸 सुरक्षा नियम: फ़्रूट्स व फ़ूड के लिए केवल लाइव GPS कैमरा फ़ोटो मान्य है"
+                                          : "📷 प्रोडक्ट की असली फ़ोटो जोड़ें *",
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: strictLiveCamera ? const Color(0xFF15803D) : Colors.black87,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    if (pickedPath.isNotEmpty)
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.file(
+                                          File(pickedPath),
+                                          height: 120,
+                                          width: double.infinity,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: ElevatedButton.icon(
+                                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF15803D),
+                                              foregroundColor: Colors.white,
+                                            ),
+                                            icon: const Icon(Icons.camera_alt, size: 17),
+                                            label: const Text("लाइव GPS कैमरा", style: TextStyle(fontSize: 12)),
+                                            onPressed: () async {
+                                              final img = await ImagePicker().pickImage(
+                                                source: ImageSource.camera,
+                                                imageQuality: 75,
+                                              );
+                                              if (img != null) {
+                                                setSheetState(() {
+                                                  pickedPath = img.path;
+                                                  isLiveCamera = true;
+                                                });
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                        if (!strictLiveCamera) ...[
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: OutlinedButton.icon(
+                                              icon: const Icon(Icons.photo_library, size: 17),
+                                              label: const Text("गैलरी से चुनें", style: TextStyle(fontSize: 12)),
+                                              onPressed: () async {
+                                                final img = await ImagePicker().pickImage(
+                                                  source: ImageSource.gallery,
+                                                  imageQuality: 75,
+                                                );
+                                                if (img != null) {
+                                                  setSheetState(() {
+                                                    pickedPath = img.path;
+                                                    isLiveCamera = false;
+                                                  });
+                                                }
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: titleCtl,
+                                decoration: const InputDecoration(
+                                  labelText: "प्रोडक्ट / सामान का नाम *",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextField(
+                                      controller: priceCtl,
+                                      keyboardType: TextInputType.number,
+                                      decoration: const InputDecoration(
+                                        labelText: "बिक्री कीमत (₹) *",
+                                        border: OutlineInputBorder(),
+                                        isDense: true,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: mrpCtl,
+                                      keyboardType: TextInputType.number,
+                                      decoration: const InputDecoration(
+                                        labelText: "असली MRP (वैकल्पिक)",
+                                        border: OutlineInputBorder(),
+                                        isDense: true,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: locCtl,
+                                decoration: const InputDecoration(
+                                  labelText: "लोकेशन / शहर-गाँव *",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: descCtl,
+                                maxLines: 2,
+                                decoration: const InputDecoration(
+                                  labelText: "संक्षिप्त विवरण (कंडीशन / मात्रा)",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 46,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF9F2089),
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                  onPressed: () {
+                                    if (titleCtl.text.trim().isEmpty || priceCtl.text.trim().isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("⚠️ कृपया नाम और कीमत भरें")),
+                                      );
+                                      return;
+                                    }
+                                    if (strictLiveCamera && (pickedPath.isEmpty || !isLiveCamera)) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          backgroundColor: Colors.red,
+                                          content: Text("⚠️ फ़्रूट्स व फ़ूड के लिए लाइव GPS कैमरा फ़ोटो अनिवार्य है!"),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    final int pr = int.tryParse(priceCtl.text.trim()) ?? 0;
+                                    final int mrpVal = int.tryParse(mrpCtl.text.trim()) ?? pr;
+                                    final bool autoSelfVisit =
+                                        selCond == "OLD" || selCat.contains("व्हीकल");
+
+                                    setMpState(() {
+                                      AppState.marketplaceItems.insert(0, {
+                                        "title": titleCtl.text.trim(),
+                                        "category": selCat,
+                                        "condition": selCond,
+                                        "price": pr,
+                                        "mrp": mrpVal,
+                                        "location": locCtl.text.trim().isEmpty ? "स्थानीय बाज़ार" : locCtl.text.trim(),
+                                        "deliveryTrack": autoSelfVisit ? "self_visit" : "commuter",
+                                        "handover": autoSelfVisit ? "सेलर विज़िट व सेल्फ़-पिकअप" : "बस स्टॉप / कम्यूटर डिलीवरी",
+                                        "seller": (AppState.userProfile["fullName"] ?? "").toString().isEmpty
+                                            ? "अंडा एक्सप्रेस विक्रेता"
+                                            : AppState.userProfile["fullName"],
+                                        "desc": descCtl.text.trim().isEmpty ? "सत्यापित मार्केटप्लेस लिस्टिंग" : descCtl.text.trim(),
+                                        "imagePath": pickedPath,
+                                        "isLiveGpsPhoto": isLiveCamera,
+                                      });
+                                    });
+                                    Navigator.pop(sCtx2);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        backgroundColor: Color(0xFF15803D),
+                                        content: Text("✅ आपकी लिस्टिंग मार्केटप्लेस में लाइव हो गई!"),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text("विज्ञापन लाइव करें", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              }
 
               return Scaffold(
                 backgroundColor: const Color(0xFFF4F6F5),
@@ -2131,7 +2638,7 @@ String _homeCatFilter = "सभी";
                 ),
                 body: Column(
                   children: [
-                    // 1. ऊपर की तरफ़ 11 हॉरिज़ॉन्टल कैटेगरी चिप्स
+                    // 1. ऊपर 11 हॉरिज़ॉन्टल कैटेगरी चिप्स
                     Container(
                       color: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
@@ -2163,7 +2670,7 @@ String _homeCatFilter = "सभी";
                       ),
                     ),
 
-                    // 2. उसके ठीक नीचे 3 मुख्य बटन: लिस्टिंग, न्यू (New), ओल्ड (Old)
+                    // 2. उसके नीचे 3 मुख्य बटन: लिस्टिंग, न्यू, ओल्ड
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
                       decoration: BoxDecoration(
@@ -2172,7 +2679,6 @@ String _homeCatFilter = "सभी";
                       ),
                       child: Row(
                         children: [
-                          // लिस्टिंग बटन
                           Expanded(
                             flex: 4,
                             child: ElevatedButton.icon(
@@ -2184,43 +2690,10 @@ String _homeCatFilter = "सभी";
                               ),
                               icon: const Icon(Icons.add_circle_outline, size: 17),
                               label: const Text("लिस्टिंग", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                              onPressed: () {
-                                showModalBottomSheet(
-                                  context: ctx,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-                                  ),
-                                  builder: (_) => Padding(
-                                    padding: const EdgeInsets.all(18),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        const Text("➕ नई मार्केटप्लेस लिस्टिंग (अगला चरण)",
-                                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
-                                        const SizedBox(height: 8),
-                                        const Text(
-                                          "यहाँ आपका कस्टम लिस्टिंग फ़ॉर्म खुलेगा जिसमें कैटेगरी, नया/पुराना (New/Old), रेट्स, और कम्यूटर या सेल्फ़-विज़िट के नियम सेट होंगे।",
-                                          style: TextStyle(fontSize: 13, color: Colors.black87, height: 1.4),
-                                        ),
-                                        const SizedBox(height: 14),
-                                        SizedBox(
-                                          width: double.infinity,
-                                          child: ElevatedButton(
-                                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white),
-                                            onPressed: () => Navigator.pop(ctx),
-                                            child: const Text("ठीक है"),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
+                              onPressed: openAddListingSheet,
                             ),
                           ),
                           const SizedBox(width: 8),
-                          // न्यू (New) बटन
                           Expanded(
                             flex: 3,
                             child: OutlinedButton(
@@ -2240,7 +2713,6 @@ String _homeCatFilter = "सभी";
                             ),
                           ),
                           const SizedBox(width: 8),
-                          // ओल्ड (Old) बटन
                           Expanded(
                             flex: 3,
                             child: OutlinedButton(
@@ -2263,84 +2735,138 @@ String _homeCatFilter = "सभी";
                       ),
                     ),
 
-                    // 3. नीचे लचीले लिस्टिंग कार्ड्स
+                    // 3. स्क्रीनशॉट जैसा 2-कॉलम एडवर्टाइजमेंट ग्रिड
                     Expanded(
                       child: filteredItems.isEmpty
                           ? const Center(
-                              child: Text("इस फ़िल्टर में अभी कोई लिस्टिंग उपलब्ध नहीं है",
-                                  style: TextStyle(color: Colors.grey, fontSize: 14)),
+                              child: Text(
+                                "इस फ़िल्टर में अभी कोई विज्ञापन उपलब्ध नहीं है",
+                                style: TextStyle(color: Colors.grey, fontSize: 14),
+                              ),
                             )
-                          : ListView.builder(
-                              padding: const EdgeInsets.all(12),
+                          : GridView.builder(
+                              padding: const EdgeInsets.all(10),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
+                                childAspectRatio: 0.68,
+                              ),
                               itemCount: filteredItems.length,
                               itemBuilder: (_, i) {
                                 final item = filteredItems[i];
                                 final bool isNew = item["condition"] == "NEW";
                                 final bool isCommuter = item["deliveryTrack"] == "commuter";
 
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 10),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(12),
+                                return GestureDetector(
+                                  onTap: () => openFullAdSheet(item),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        // बड़ी इमेज + न्यू/ओल्ड बैज
+                                        Stack(
                                           children: [
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                              decoration: BoxDecoration(
-                                                color: isNew ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
-                                                borderRadius: BorderRadius.circular(6),
-                                              ),
-                                              child: Text(
-                                                isNew ? "✨ NEW • ${item['category']}" : "♻️ OLD • ${item['category']}",
-                                                style: TextStyle(
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: isNew ? const Color(0xFF15803D) : const Color(0xFFB45309),
+                                            ClipRRect(
+                                              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                                              child: buildAdImage(item, height: 145),
+                                            ),
+                                            Positioned(
+                                              top: 8,
+                                              left: 8,
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white.withOpacity(0.92),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                ),
+                                                child: Text(
+                                                  isNew ? "New" : "Old",
+                                                  style: TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: isNew ? const Color(0xFF15803D) : const Color(0xFFB45309),
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                            Text(
-                                              "₹${item['price']}",
-                                              style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold,
-                                                color: Color(0xFF15803D),
+                                            if (item["isLiveGpsPhoto"] == true)
+                                              Positioned(
+                                                bottom: 6,
+                                                right: 6,
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black.withOpacity(0.65),
+                                                    borderRadius: BorderRadius.circular(5),
+                                                  ),
+                                                  child: const Text(
+                                                    "GPS",
+                                                    style: TextStyle(fontSize: 9.5, color: Colors.white, fontWeight: FontWeight.bold),
+                                                  ),
+                                                ),
                                               ),
-                                            ),
                                           ],
                                         ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          item["title"].toString(),
-                                          style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          "📍 ${item['location']}  •  विक्रेता: ${item['seller']}",
-                                          style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Container(
-                                          width: double.infinity,
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                          decoration: BoxDecoration(
-                                            color: isCommuter ? const Color(0xFFF3E8FF) : const Color(0xFFFFF7ED),
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
-                                          child: Text(
-                                            isCommuter
-                                                ? "🛵 कम्यूटर डिलीवरी उपलब्ध (${item['handover']})"
-                                                : "🤝 सेलर विज़िट व सेल्फ़-पिकअप (${item['handover']})",
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: isCommuter ? const Color(0xFF9F2089) : const Color(0xFFC2410C),
-                                            ),
+                                        // नीचे नाम, प्राइस व छोटी डिटेल
+                                        Padding(
+                                          padding: const EdgeInsets.all(8),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                item["title"].toString(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Row(
+                                                children: [
+                                                  if ((item["mrp"] ?? 0) > (item["price"] ?? 0)) ...[
+                                                    Text(
+                                                      "₹${item['mrp']}",
+                                                      style: const TextStyle(
+                                                        fontSize: 11,
+                                                        color: Colors.grey,
+                                                        decoration: TextDecoration.lineThrough,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 5),
+                                                  ],
+                                                  Text(
+                                                    "₹${item['price']}",
+                                                    style: const TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.black87,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                isCommuter ? "🛵 कम्यूटर डिलीवरी" : "🤝 सेलर विज़िट",
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: isCommuter ? const Color(0xFF9F2089) : const Color(0xFFB45309),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
@@ -2358,8 +2884,8 @@ String _homeCatFilter = "सभी";
         },
       ),
     );
-  }
-            
+    }
+                                      
   String _homeEggSub = "सभी";
 
 Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) {
@@ -3076,7 +3602,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                     enabled: isEditing,
                                     keyboardType: TextInputType.number,
                                     maxLength: 6,
-                                    decoration: const InputDecoration(labelText: "आपका पिनकोड *", counterText: "", border: OutlineInputBorder(), isDense: true),
+                                    decoration: const InputDecoration(labelText: "पिनकोड खुद का*", counterText: "", border: OutlineInputBorder(), isDense: true),
                                   ),
                                 ),
                               ],
