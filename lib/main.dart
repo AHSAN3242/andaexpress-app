@@ -2011,22 +2011,86 @@ String _homeSearchQuery = "";
 String _homeCatFilter = "सभी";
   
   void _openMarketplacePage() {
+    final List<String> mpCategories = [
+      "सभी",
+      "📱 इलेक्ट्रॉनिक्स",
+      "🏍️ व्हीकल",
+      "👗 फ़ैशन",
+      "🏠 होम एंड किचन",
+      "🍱 फ़ूड व डिशेज़",
+      "🍎 फ़्रूट्स",
+      "🌾 एग्री प्रोडक्ट",
+      "💄 ब्यूटी प्रोडक्ट",
+      "👕 क्लोथ्स",
+      "📦 अदर",
+    ];
+
+    // लचीला मार्केटप्लेस डेटा ढाँचा (आगे चलकर लिस्टिंग फॉर्म व रेट्स यहीं जुड़ेंगे)
+    final List> mpSampleItems = [
+      {
+        "title": "ताज़ा हापुस आम (1 दर्जन पेटी)",
+        "category": "🍎 फ़्रूट्स",
+        "condition": "NEW",
+        "price": 320,
+        "location": "अकोला शहर ➔ पारस गाँव",
+        "deliveryTrack": "commuter", // commuter या self_visit
+        "handover": "बस स्टॉप पर उपलब्ध",
+        "seller": "अकोला फ़्रूट मंडी",
+      },
+      {
+        "title": "शाही पनीर बिरयानी (फुल हांडी)",
+        "category": "🍱 फ़ूड व डिशेज़",
+        "condition": "NEW",
+        "price": 180,
+        "location": "अकोला शहर ➔ गाँव रूट",
+        "deliveryTrack": "commuter",
+        "handover": "दुकान / बस स्टॉप पिकअप",
+        "seller": "ज़ायका किचन",
+      },
+      {
+        "title": "पुराना 1 HP वाटर पंप (चालू हालत)",
+        "category": "📱 इलेक्ट्रॉनिक्स",
+        "condition": "OLD",
+        "price": 2800,
+        "location": "बालापुर तहसील",
+        "deliveryTrack": "self_visit",
+        "handover": "सेलर के पास जाकर चेक करें",
+        "seller": "रमेश कृषि स्टोर",
+      },
+      {
+        "title": "हीरो स्प्लेंडर प्लस (2019 मॉडल)",
+        "category": "🏍️ व्हीकल",
+        "condition": "OLD",
+        "price": 34000,
+        "location": "पारस, ता. बालापुर",
+        "deliveryTrack": "self_visit",
+        "handover": "सेलर विज़िट व सेल्फ़-पिकअप",
+        "seller": "अनिल राज झा",
+      },
+    ];
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (mCtx) {
           String mpSearch = "";
           String mpCat = "सभी";
+          String mpCondition = "ALL"; // ALL, NEW, OLD
+
           return StatefulBuilder(
             builder: (ctx, setMpState) {
-              final mpItems = globalAllProducts.where((p) {
-                final qty = (p['availableQty'] as int?) ?? 1;
-                if (qty <= 0) return false;
-                final title = (p['item'] ?? '').toString().toLowerCase();
-                final cat = (p['cat'] ?? '').toString();
-                final matchSearch = mpSearch.trim().isEmpty || title.contains(mpSearch.trim().toLowerCase()) || cat.toLowerCase().contains(mpSearch.trim().toLowerCase());
-                final matchCat = mpCat == "सभी" || cat == mpCat || title.contains(mpCat);
-                return matchSearch && matchCat;
+              final filteredItems = mpSampleItems.where((item) {
+                final title = (item["title"] ?? "").toString().toLowerCase();
+                final cat = (item["category"] ?? "").toString();
+                final cond = (item["condition"] ?? "NEW").toString();
+
+                final matchSearch = mpSearch.trim().isEmpty ||
+                    title.contains(mpSearch.trim().toLowerCase()) ||
+                    cat.toLowerCase().contains(mpSearch.trim().toLowerCase());
+                final matchCat = mpCat == "सभी" || cat == mpCat;
+                final matchCond = mpCondition == "ALL" || cond == mpCondition;
+
+                return matchSearch && matchCat && matchCond;
               }).toList();
 
               return Scaffold(
@@ -2038,11 +2102,14 @@ String _homeCatFilter = "सभी";
                   title: Container(
                     height: 38,
                     margin: const EdgeInsets.only(right: 12),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     child: TextField(
                       onChanged: (v) => setMpState(() => mpSearch = v),
                       decoration: const InputDecoration(
-                        hintText: "मार्केटप्लेस में अंडे, चिकन, बर्ड्स खोजें...",
+                        hintText: "मार्केटप्लेस में नया या पुराना सामान खोजें...",
                         hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
                         prefixIcon: Icon(Icons.search, size: 19, color: Color(0xFF15803D)),
                         border: InputBorder.none,
@@ -2052,34 +2119,237 @@ String _homeCatFilter = "सभी";
                   ),
                   actions: [
                     IconButton(
-                      icon: Badge(label: Text("${_cartItems.length}"), isLabelVisible: _cartItems.isNotEmpty, child: const Icon(Icons.shopping_cart)),
+                      icon: Badge(
+                        label: Text("${_cartItems.length}"),
+                        isLabelVisible: _cartItems.isNotEmpty,
+                        child: const Icon(Icons.shopping_cart),
+                      ),
                       onPressed: _showCheckout,
                     ),
+                    const SizedBox(width: 4),
                   ],
                 ),
-                body: ListView(
-                  padding: const EdgeInsets.all(12),
+                body: Column(
                   children: [
-                    SizedBox(
-                      height: 36,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        children: ["सभी", "अंडे", "देसी चिकन", "बॉयलर चिकन", "कड़कनाथ", "बतख", "बटेर", "ईमू", "अदर"].map((c) {
-                          final sel = mpCat == c;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(c, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: sel ? Colors.white : Colors.black87)),
-                              selected: sel,
-                              selectedColor: const Color(0xFF15803D),
-                              onSelected: (_) => setMpState(() => mpCat = c),
-                            ),
-                          );
-                        }).toList(),
+                    // 1. ऊपर की तरफ़ 11 हॉरिज़ॉन्टल कैटेगरी चिप्स
+                    Container(
+                      color: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                      child: SizedBox(
+                        height: 36,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: mpCategories.map((c) {
+                            final bool sel = mpCat == c;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 7),
+                              child: ChoiceChip(
+                                label: Text(
+                                  c,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: sel ? Colors.white : Colors.black87,
+                                  ),
+                                ),
+                                selected: sel,
+                                selectedColor: const Color(0xFF15803D),
+                                backgroundColor: const Color(0xFFF1F5F9),
+                                onSelected: (_) => setMpState(() => mpCat = c),
+                              ),
+                            );
+                          }).toList(),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    _buildEcommerceHomeBody(customList: mpItems, hideTopRoleBar: true),
+
+                    // 2. उसके ठीक नीचे 3 मुख्य बटन: लिस्टिंग, न्यू (New), ओल्ड (Old)
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
+                      ),
+                      child: Row(
+                        children: [
+                          // लिस्टिंग बटन
+                          Expanded(
+                            flex: 4,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF9F2089),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              icon: const Icon(Icons.add_circle_outline, size: 17),
+                              label: const Text("लिस्टिंग", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                              onPressed: () {
+                                showModalBottomSheet(
+                                  context: ctx,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                                  ),
+                                  builder: (_) => Padding(
+                                    padding: const EdgeInsets.all(18),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text("➕ नई मार्केटप्लेस लिस्टिंग (अगला चरण)",
+                                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
+                                        const SizedBox(height: 8),
+                                        const Text(
+                                          "यहाँ आपका कस्टम लिस्टिंग फ़ॉर्म खुलेगा जिसमें कैटेगरी, नया/पुराना (New/Old), रेट्स, और कम्यूटर या सेल्फ़-विज़िट के नियम सेट होंगे।",
+                                          style: TextStyle(fontSize: 13, color: Colors.black87, height: 1.4),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: ElevatedButton(
+                                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white),
+                                            onPressed: () => Navigator.pop(ctx),
+                                            child: const Text("ठीक है"),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // न्यू (New) बटन
+                          Expanded(
+                            flex: 3,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: mpCondition == "NEW" ? const Color(0xFF15803D) : Colors.white,
+                                foregroundColor: mpCondition == "NEW" ? Colors.white : const Color(0xFF15803D),
+                                side: const BorderSide(color: Color(0xFF15803D), width: 1.4),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              onPressed: () {
+                                setMpState(() {
+                                  mpCondition = (mpCondition == "NEW") ? "ALL" : "NEW";
+                                });
+                              },
+                              child: const Text("✨ न्यू", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // ओल्ड (Old) बटन
+                          Expanded(
+                            flex: 3,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: mpCondition == "OLD" ? const Color(0xFFB45309) : Colors.white,
+                                foregroundColor: mpCondition == "OLD" ? Colors.white : const Color(0xFFB45309),
+                                side: const BorderSide(color: Color(0xFFB45309), width: 1.4),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                              onPressed: () {
+                                setMpState(() {
+                                  mpCondition = (mpCondition == "OLD") ? "ALL" : "OLD";
+                                });
+                              },
+                              child: const Text("♻️ ओल्ड", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // 3. नीचे लचीले लिस्टिंग कार्ड्स
+                    Expanded(
+                      child: filteredItems.isEmpty
+                          ? const Center(
+                              child: Text("इस फ़िल्टर में अभी कोई लिस्टिंग उपलब्ध नहीं है",
+                                  style: TextStyle(color: Colors.grey, fontSize: 14)),
+                            )
+                          : ListView.builder(
+                              padding: const EdgeInsets.all(12),
+                              itemCount: filteredItems.length,
+                              itemBuilder: (_, i) {
+                                final item = filteredItems[i];
+                                final bool isNew = item["condition"] == "NEW";
+                                final bool isCommuter = item["deliveryTrack"] == "commuter";
+
+                                return Card(
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: isNew ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                                                borderRadius: BorderRadius.circular(6),
+                                              ),
+                                              child: Text(
+                                                isNew ? "✨ NEW • ${item['category']}" : "♻️ OLD • ${item['category']}",
+                                                style: TextStyle(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: isNew ? const Color(0xFF15803D) : const Color(0xFFB45309),
+                                                ),
+                                              ),
+                                            ),
+                                            Text(
+                                              "₹${item['price']}",
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF15803D),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          item["title"].toString(),
+                                          style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          "📍 ${item['location']}  •  विक्रेता: ${item['seller']}",
+                                          style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                          decoration: BoxDecoration(
+                                            color: isCommuter ? const Color(0xFFF3E8FF) : const Color(0xFFFFF7ED),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            isCommuter
+                                                ? "🛵 कम्यूटर डिलीवरी उपलब्ध (${item['handover']})"
+                                                : "🤝 सेलर विज़िट व सेल्फ़-पिकअप (${item['handover']})",
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: isCommuter ? const Color(0xFF9F2089) : const Color(0xFFC2410C),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
                   ],
                 ),
               );
@@ -2089,7 +2359,7 @@ String _homeCatFilter = "सभी";
       ),
     );
   }
-
+            
   String _homeEggSub = "सभी";
 
 Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) {
