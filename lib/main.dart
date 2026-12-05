@@ -2011,7 +2011,7 @@ String _selectedRoleMode = "buyer";
 String _homeSearchQuery = "";
 String _homeCatFilter = "सभी";
 
-      void _openMarketplacePage() {
+        void _openMarketplacePage() {
     final mpCategories = [
       "सभी",
       "📱 इलेक्ट्रॉनिक्स",
@@ -2026,17 +2026,15 @@ String _homeCatFilter = "सभी";
       "📦 अदर",
     ];
 
-    // प्लेटफ़ॉर्म फ़ीस कैलकुलेटर (आपके स्लैब-मध्य नियम के अनुसार)
     double calcPlatformFee(double amount) {
       if (amount < 100) return 0.0;
-      if (amount <= 1000) return (amount / 1000.0) * 15.0; // ₹100 पर ₹1.50, ₹1000 पर ₹15
-      if (amount <= 3000) return ((amount - 1000.0) / 2000.0) * 25.0; // ₹2000 पर ₹12.50, ₹3000 पर ₹25
-      if (amount <= 5000) return ((amount - 3000.0) / 2000.0) * 30.0; // ₹4000 पर ₹15, ₹5000 पर ₹30
-      if (amount <= 10000) return ((amount - 5000.0) / 5000.0) * 40.0; // ₹7500 पर ₹20, ₹10000 पर ₹40
+      if (amount <= 1000) return (amount / 1000.0) * 15.0;
+      if (amount <= 3000) return ((amount - 1000.0) / 2000.0) * 25.0;
+      if (amount <= 5000) return ((amount - 3000.0) / 2000.0) * 30.0;
+      if (amount <= 10000) return ((amount - 5000.0) / 5000.0) * 40.0;
       return 50.0;
     }
 
-    // कम्यूटर / सेलर डिलीवरी चार्ज कैलकुलेटर (30 किमी बेस + हर 10 किमी पर ₹5)
     double calcDeliveryCharge(Map item, int distanceKm, int qty, bool isSelfPickup) {
       if (isSelfPickup) return 0.0;
       final String pType = (item["parcelType"] ?? "small_1kg").toString();
@@ -2050,16 +2048,16 @@ String _homeCatFilter = "सभी";
 
       double base = 10.0;
       if (pType == "food_fruit") {
-        base = 10.0 * qty; // प्रति प्लेट या प्रति किलो ₹10
+        base = 10.0 * qty;
       } else if (pType == "small_1kg") {
-        base = 10.0; // 1 किलो या कम तक ₹10
+        base = 10.0;
       } else if (pType == "box_1sqft") {
-        base = 25.0; // 1 स्क्वायर फुट बॉक्स ₹25
+        base = 25.0;
       } else if (pType == "box_2sqft") {
-        base = 40.0; // 2 स्क्वायर फुट बॉक्स ₹40
+        base = 40.0;
       } else if (pType == "heavy_kg") {
         final double wt = (item["weightKg"] ?? 1).toDouble();
-        base = 20.0 * (wt < 1 ? 1 : wt); // वजनदार/हार्डवेयर ₹20 प्रति किलो
+        base = 20.0 * (wt < 1 ? 1 : wt);
       }
 
       if (distanceKm > 30) {
@@ -2077,13 +2075,16 @@ String _homeCatFilter = "सभी";
           "condition": "NEW",
           "price": 120,
           "mrp": 160,
-          "location": "अकोला शहर ➔ पारस गाँव",
+          "shopName": "अकोला फ़्रूट मंडी",
+          "location": "मेन मार्केट, अकोला ➔ पारस गाँव",
+          "expiryDate": "2 दिन के अंदर ताज़ा उपयोग",
+          "clothSize": "",
           "parcelType": "food_fruit",
           "weightKg": 1,
-          "handover": "कम्यूटर डिलीवरी (₹10/किलो, 30 किमी तक)",
           "seller": "अकोला फ़्रूट मंडी",
           "desc": "सीधे बगीचे से ताज़ा तोड़े हुए हापुस आम। लाइव GPS सत्यापित पैकिंग।",
           "imagePath": "",
+          "imagePaths": [],
           "isLiveGpsPhoto": true,
         },
         {
@@ -2092,13 +2093,16 @@ String _homeCatFilter = "सभी";
           "condition": "NEW",
           "price": 50,
           "mrp": 70,
-          "location": "अकोला शहर ➔ गाँव रूट",
+          "shopName": "ज़ायका किचन व रेस्टोरेंट",
+          "location": "स्टेशन रोड, अकोला",
+          "expiryDate": "उसी दिन ताज़ा (6 घंटे)",
+          "clothSize": "",
           "parcelType": "food_fruit",
           "weightKg": 1,
-          "handover": "कम्यूटर डिलीवरी (₹10/प्लेट, 30 किमी तक)",
           "seller": "ज़ायका किचन",
           "desc": "ताज़ा गरमा-गरम चिकन शोरमा, मेयोनीज़ व चटनी सहित।",
           "imagePath": "",
+          "imagePaths": [],
           "isLiveGpsPhoto": true,
         },
         {
@@ -2107,13 +2111,16 @@ String _homeCatFilter = "सभी";
           "condition": "OLD",
           "price": 2000,
           "mrp": 3800,
-          "location": "बालापुर तहसील",
+          "shopName": "रमेश कृषि व मोटर स्टोर",
+          "location": "तहसील चौक, बालापुर",
+          "expiryDate": "6 माह मोटर चेकिंग गारंटी",
+          "clothSize": "",
           "parcelType": "heavy_kg",
           "weightKg": 12,
-          "handover": "कम्यूटर (₹20/किलो) या सेल्फ़-विज़िट",
           "seller": "रमेश कृषि स्टोर",
           "desc": "अच्छी चालू कंडीशन में 1 HP मोटर पंप। मौके पर चलाकर चेक करें।",
           "imagePath": "",
+          "imagePaths": [],
           "isLiveGpsPhoto": false,
         },
         {
@@ -2122,43 +2129,16 @@ String _homeCatFilter = "सभी";
           "condition": "OLD",
           "price": 34000,
           "mrp": 55000,
-          "location": "पारस, ता. बालापुर",
+          "shopName": "अनिल ऑटो डील",
+          "location": "टी-पॉइंट पारस, ता. बालापुर",
+          "expiryDate": "",
+          "clothSize": "",
           "parcelType": "seller_custom",
           "sellerDistanceRates": {"10": 300, "20": 500, "30": 700, "40": 900, "50": 1100},
-          "handover": "सेलर विज़िट व सेल्फ़-पिकअप या सेलर होम डिलीवरी",
           "seller": "अनिल राज झा",
           "desc": "सिंगल ओनर, क्लियर काग़ज़ात व बढ़िया माइलेज। खुद आकर देखें।",
           "imagePath": "",
-          "isLiveGpsPhoto": false,
-        },
-        {
-          "title": "सागवान लकड़ी का डबल बेड / सोफ़ा",
-          "category": "🏠 होम एंड किचन",
-          "condition": "NEW",
-          "price": 8500,
-          "mrp": 12000,
-          "location": "अकोला फ़र्नीचर मार्केट",
-          "parcelType": "seller_custom",
-          "sellerDistanceRates": {"10": 250, "20": 400, "30": 550, "40": 700, "50": 900},
-          "handover": "सेलर कस्टम होम डिलीवरी या सेल्फ़-पिकअप",
-          "seller": "महालक्ष्मी फ़र्नीचर",
-          "desc": "मज़बूत सागवान लकड़ी से निर्मित। सेलर द्वारा लोकेशन के अनुसार होम डिलीवरी उपलब्ध।",
-          "imagePath": "",
-          "isLiveGpsPhoto": false,
-        },
-        {
-          "title": "कॉटन प्रिंटेड कुर्ती सेट",
-          "category": "👗 फ़ैशन",
-          "condition": "NEW",
-          "price": 450,
-          "mrp": 799,
-          "location": "अकोला क्लॉथ मार्केट",
-          "parcelType": "small_1kg",
-          "weightKg": 1,
-          "handover": "कम्यूटर पार्सल (₹10, 30 किमी तक)",
-          "seller": "रॉयल फ़ैशन",
-          "desc": "प्रीमियम प्योर कॉटन फ़ैब्रिक, सभी साइज़ उपलब्ध।",
-          "imagePath": "",
+          "imagePaths": [],
           "isLiveGpsPhoto": false,
         },
         {
@@ -2167,58 +2147,16 @@ String _homeCatFilter = "सभी";
           "condition": "NEW",
           "price": 799,
           "mrp": 1299,
-          "location": "अकोला मेन रोड",
+          "shopName": "ट्रेंडज़ मेन्स वियर",
+          "location": "गांधी चौक, अकोला",
+          "expiryDate": "",
+          "clothSize": "M, L, XL (32, 34, 36)",
           "parcelType": "box_1sqft",
           "weightKg": 1,
-          "handover": "1 sq.ft बॉक्स (₹25, 30 किमी तक)",
           "seller": "ट्रेंडज़ मेन्स वियर",
           "desc": "ब्रांडेड फ़िटिंग शर्ट और स्ट्रेचेबल डेनिम जींस।",
           "imagePath": "",
-          "isLiveGpsPhoto": false,
-        },
-        {
-          "title": "जैविक वर्मीकम्पोस्ट खाद (25 किलो बैग)",
-          "category": "🌾 एग्री प्रोडक्ट",
-          "condition": "NEW",
-          "price": 350,
-          "mrp": 500,
-          "location": "बालापुर कृषि केंद्र",
-          "parcelType": "box_2sqft",
-          "weightKg": 25,
-          "handover": "2 sq.ft पैक (₹40, 30 किमी तक)",
-          "seller": "हरित क्रांति एग्रो",
-          "desc": "100% शुद्ध केंचुआ खाद, सब्ज़ी व फलों की खेती के लिए उत्तम।",
-          "imagePath": "",
-          "isLiveGpsPhoto": false,
-        },
-        {
-          "title": "हर्बल एलोवेरा स्किन केयर किट",
-          "category": "💄 ब्यूटी प्रोडक्ट",
-          "condition": "NEW",
-          "price": 299,
-          "mrp": 499,
-          "location": "अकोला सिटी",
-          "parcelType": "small_1kg",
-          "weightKg": 1,
-          "handover": "कम्यूटर पार्सल (₹10, 30 किमी तक)",
-          "seller": "नेचर ग्लो हर्बल्स",
-          "desc": "फ़ेस वॉश, मॉइस्चराइज़र और सनस्क्रीन का पूरा पैक।",
-          "imagePath": "",
-          "isLiveGpsPhoto": false,
-        },
-        {
-          "title": "सोलर टॉर्च व इमरजेंसी लैंप सेट",
-          "category": "📦 अदर",
-          "condition": "NEW",
-          "price": 550,
-          "mrp": 850,
-          "location": "अकोला इलेक्ट्रॉनिक गली",
-          "parcelType": "box_1sqft",
-          "weightKg": 1,
-          "handover": "1 sq.ft बॉक्स (₹25, 30 किमी तक)",
-          "seller": "उजाला सोलर स्टोर",
-          "desc": "लंबा बैटरी बैकअप, खेत व घर के लिए उपयोगी।",
-          "imagePath": "",
+          "imagePaths": [],
           "isLiveGpsPhoto": false,
         },
       ]);
@@ -2236,9 +2174,12 @@ String _homeCatFilter = "सभी";
       return Icons.inventory_2_outlined;
     }
 
-    Widget buildAdImage(Map item, {double height = 145, BoxFit fit = BoxFit.cover}) {
-      final String path = (item["imagePath"] ?? "").toString();
+    Widget buildAdImage(Map item, {double height = 145, BoxFit fit = BoxFit.cover, String? overridePath}) {
+      final List imgs = (item["imagePaths"] is List) ? item["imagePaths"] : [];
+      final String path = overridePath ??
+          (imgs.isNotEmpty ? imgs[0].toString() : (item["imagePath"] ?? "").toString());
       final String cat = (item["category"] ?? "").toString();
+
       if (path.isNotEmpty) {
         return Image.file(
           File(path),
@@ -2279,7 +2220,7 @@ String _homeCatFilter = "सभी";
     }
 
     // स्टेप 3: फ़ुल-स्क्रीन इमेज ज़ूम व्यूअर
-    void openFullScreenZoomImage(BuildContext parentCtx, Map item) {
+    void openFullScreenZoomImage(BuildContext parentCtx, Map item, String activePath) {
       Navigator.push(
         parentCtx,
         MaterialPageRoute(
@@ -2297,8 +2238,8 @@ String _homeCatFilter = "सभी";
               child: InteractiveViewer(
                 minScale: 0.8,
                 maxScale: 4.5,
-                child: (item["imagePath"] ?? "").toString().isNotEmpty
-                    ? Image.file(File(item["imagePath"].toString()), fit: BoxFit.contain)
+                child: activePath.isNotEmpty
+                    ? Image.file(File(activePath), fit: BoxFit.contain)
                     : Container(
                         margin: const EdgeInsets.all(24),
                         padding: const EdgeInsets.all(30),
@@ -2316,12 +2257,6 @@ String _homeCatFilter = "सभी";
                               (item["title"] ?? "").toString(),
                               textAlign: TextAlign.center,
                               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 6),
-                            const Text(
-                              "सेलर द्वारा अपलोड की गई असली फ़ोटो यहीं फ़ुल-स्क्रीन में ज़ूम होगी",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 12, color: Colors.black54),
                             ),
                           ],
                         ),
@@ -2357,7 +2292,7 @@ String _homeCatFilter = "सभी";
                 return matchSearch && matchCat && matchCond;
               }).toList();
 
-              // स्टेप 2: पूरा विज्ञापन पेज + लाइव बिल कैलकुलेटर + Buy Now
+              // स्टेप 2: पूरा विज्ञापन पेज (मल्टी-इमेज गैलरी + दुकान पता + साइज़/एक्सपायरी + लाइव बिल)
               void openFullAdSheet(Map item) {
                 final bool isNew = item["condition"] == "NEW";
                 final String cat = (item["category"] ?? "").toString();
@@ -2365,6 +2300,12 @@ String _homeCatFilter = "सभी";
                 final bool isPerishable = cat.contains("फ़्रूट्स") || cat.contains("फ़ूड");
                 final bool isSellerCustom = pType == "seller_custom";
 
+                final List rawImgs = (item["imagePaths"] is List) ? item["imagePaths"] : [];
+                final List allImgs = rawImgs.isNotEmpty
+                    ? rawImgs
+                    : ((item["imagePath"] ?? "").toString().isNotEmpty ? [item["imagePath"]] : []);
+
+                int selectedImgIdx = 0;
                 int qty = 1;
                 int selectedDist = 30;
                 bool isSelfPickup = (item["condition"] == "OLD" && isSellerCustom);
@@ -2384,8 +2325,11 @@ String _homeCatFilter = "सभी";
                       final double dCharge = calcDeliveryCharge(item, selectedDist, qty, isSelfPickup);
                       final double grandTotal = itemTotal + pFee + dCharge;
 
+                      final String activeImgPath =
+                          allImgs.isNotEmpty ? allImgs[selectedImgIdx].toString() : "";
+
                       return DraggableScrollableSheet(
-                        initialChildSize: 0.88,
+                        initialChildSize: 0.90,
                         maxChildSize: 0.96,
                         minChildSize: 0.6,
                         expand: false,
@@ -2395,14 +2339,14 @@ String _homeCatFilter = "सभी";
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // इमेज जिस पर टैप करने से स्टेप 3 (फ़ुल स्क्रीन ज़ूम) खुलेगा
+                              // मुख्य इमेज (टैप करने पर फ़ुल साइज ज़ूम)
                               GestureDetector(
-                                onTap: () => openFullScreenZoomImage(adCtx2, item),
+                                onTap: () => openFullScreenZoomImage(adCtx2, item, activeImgPath),
                                 child: Stack(
                                   children: [
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(14),
-                                      child: buildAdImage(item, height: 220),
+                                      child: buildAdImage(item, height: 220, overridePath: activeImgPath),
                                     ),
                                     Positioned(
                                       bottom: 10,
@@ -2427,6 +2371,39 @@ String _homeCatFilter = "सभी";
                                   ],
                                 ),
                               ),
+
+                              // अगर 1 से ज़्यादा फ़ोटो हैं तो नीचे थंबनेल स्विचर (आगे, पीछे, ज़ूम व्यू)
+                              if (allImgs.length > 1) ...[
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 58,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: allImgs.length,
+                                    itemBuilder: (_, idx) {
+                                      final bool sel = selectedImgIdx == idx;
+                                      return GestureDetector(
+                                        onTap: () => setAdState(() => selectedImgIdx = idx),
+                                        child: Container(
+                                          width: 58,
+                                          margin: const EdgeInsets.only(right: 8),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(
+                                              color: sel ? const Color(0xFF9F2089) : Colors.grey.shade300,
+                                              width: sel ? 2.5 : 1,
+                                            ),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(6),
+                                            child: Image.file(File(allImgs[idx].toString()), fit: BoxFit.cover),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
 
                               const SizedBox(height: 12),
                               Row(
@@ -2504,18 +2481,70 @@ String _homeCatFilter = "सभी";
                                 ],
                               ),
 
-                              const SizedBox(height: 6),
+                              // कपड़ों की साइज़ / नंबर बैज
+                              if ((item["clothSize"] ?? "").toString().isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3E8FF),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "📏 उपलब्ध साइज़ / नंबर: ${item['clothSize']}",
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF9F2089)),
+                                  ),
+                                ),
+                              ],
+
+                              // एक्सपायरी / वारंटी डेट बैज
+                              if ((item["expiryDate"] ?? "").toString().isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFEF3C7),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    "📅 एक्सपायरी / वैधता: ${item['expiryDate']}",
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                                  ),
+                                ),
+                              ],
+
+                              const SizedBox(height: 8),
                               Text(
                                 (item["desc"] ?? "").toString(),
                                 style: const TextStyle(fontSize: 13, color: Colors.black87, height: 1.35),
                               ),
-                              const SizedBox(height: 6),
-                              Text("📍 लोकेशन: ${item['location']}  •  विक्रेता: ${item['seller']}",
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54)),
+                              const SizedBox(height: 8),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: Colors.grey.shade300),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "🏪 दुकान / विक्रेता: ${(item['shopName'] ?? item['seller'] ?? '').toString()}",
+                                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      "📍 दुकान का पता: ${(item['location'] ?? '').toString()}",
+                                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                                    ),
+                                  ],
+                                ),
+                              ),
 
                               const Divider(height: 20),
 
-                              // फ़ूड व फ़्रूट्स के लिए डिलीवरी समय विकल्प
                               if (isPerishable) ...[
                                 const Text("🕒 डिलीवरी कब चाहिए? (ताज़ा आइटम स्लॉट)",
                                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF9F2089))),
@@ -2539,8 +2568,6 @@ String _homeCatFilter = "सभी";
                                 ),
                                 const SizedBox(height: 10),
                               ],
-
-                              // डिलीवरी मोड व दूरी स्लैब
                               const Text("🚚 डिलीवरी मोड व दूरी चुनें",
                                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF15803D))),
                               const SizedBox(height: 6),
@@ -2550,7 +2577,7 @@ String _homeCatFilter = "सभी";
                                     child: ChoiceChip(
                                       label: Center(
                                         child: Text(
-                                          isSellerCustom ? "🚚 सेलर होम डिलीवरी" : "🛵 कम्यूटर डिलीवरी",
+                                          isSellerCustom ? "🚚 सेलर होम डिलीवरी" : "🛵 होम डिलीवरी",
                                           style: TextStyle(fontSize: 11.5, color: !isSelfPickup ? Colors.white : Colors.black87),
                                         ),
                                       ),
@@ -2600,9 +2627,9 @@ String _homeCatFilter = "सभी";
                                   onChanged: (v) => setAdState(() => selectedDist = int.parse(v.toString())),
                                 ),
                               ],
-        const SizedBox(height: 12),
 
-                              // पारदर्शी बिल विवरण बॉक्स
+                              const SizedBox(height: 12),
+
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
@@ -2625,8 +2652,8 @@ String _homeCatFilter = "सभी";
                                       children: [
                                         Text(
                                           isSelfPickup
-                                              ? "डिलीवरी भाड़ा (सेल्फ़-पिकअप):"
-                                              : (isSellerCustom ? "सेलर होम डिलीवरी भाड़ा:" : "कम्यूटर डिलीवरी भाड़ा:"),
+    ? "डिलीवरी भाड़ा (सेल्फ़-पिकअप):"
+    : (isSellerCustom ? "सेलर होम डिलीवरी भाड़ा:" : "होम डिलीवरी भाड़ा:"),
                                           style: const TextStyle(fontSize: 12.5),
                                         ),
                                         Text("₹${dCharge.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -2660,10 +2687,8 @@ String _homeCatFilter = "सभी";
                                   ],
                                 ),
                               ),
-
                               const SizedBox(height: 14),
 
-                              // Buy Now बटन
                               SizedBox(
                                 width: double.infinity,
                                 height: 48,
@@ -2701,24 +2726,36 @@ String _homeCatFilter = "सभी";
                   ),
                 );
               }
-               // नई लिस्टिंग जोड़ने का फ़ॉर्म (पार्सल टाइप व सेलर भाड़ा स्लैब सहित)
+
+              // नई लिस्टिंग जोड़ने का फ़ॉर्म (3 अनिवार्य इमेजेस + दुकान नाम/पता + साइज़ + एक्सपायरी डेट)
               void openAddListingSheet() {
-                String selCat = "🍎 फ़्रूट्स";
+                String selCat = "👕 क्लोथ्स";
                 String selCond = "NEW";
-                String selParcel = "food_fruit";
-                String pickedPath = "";
-                bool isLiveCamera = false;
+                String selParcel = "small_1kg";
+
+                // 3 अनिवार्य इमेज स्लॉट (आगे, पीछे, क्लोज़-अप)
+                final List slotPaths = ["", "", ""];
+                final List slotLive = [false, false, false];
+                final slotLabels = [
+                  "फ़ोटो 1 (सामने से) *",
+                  "फ़ोटो 2 (पीछे / साइड से) *",
+                  "फ़ोटो 3 (नज़दीक / ज़ूम डिटेल) *",
+                ];
 
                 final titleCtl = TextEditingController();
+                final shopNameCtl = TextEditingController(
+                  text: (AppState.userProfile["fullName"] ?? "").toString(),
+                );
+                final locCtl = TextEditingController(
+                  text: (AppState.userProfile["deliveryAddress"] ?? "").toString(),
+                );
+                final sizeCtl = TextEditingController();
+                final expiryCtl = TextEditingController();
                 final priceCtl = TextEditingController();
                 final mrpCtl = TextEditingController();
                 final weightCtl = TextEditingController(text: "1");
-                final locCtl = TextEditingController(
-                  text: (AppState.userProfile["cityOrTaluka"] ?? "").toString(),
-                );
                 final descCtl = TextEditingController();
 
-                // बड़े अप्लायंसेज / फ़र्नीचर के लिए सेलर के कस्टम भाड़े (10, 20, 30, 40, 50 किमी)
                 final r10Ctl = TextEditingController(text: "150");
                 final r20Ctl = TextEditingController(text: "250");
                 final r30Ctl = TextEditingController(text: "350");
@@ -2735,6 +2772,13 @@ String _homeCatFilter = "सभी";
                     builder: (sCtx2, setSheetState) {
                       final bool strictLiveCamera =
                           selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड");
+                      final bool isClothing =
+                          selCat.contains("क्लोथ्स") || selCat.contains("फ़ैशन");
+                      final bool needsExpiry =
+                          selCat.contains("फ़्रूट्स") ||
+                          selCat.contains("फ़ूड") ||
+                          selCat.contains("ब्यूटी") ||
+                          selCat.contains("इलेक्ट्रॉनिक्स");
 
                       return Padding(
                         padding: EdgeInsets.only(
@@ -2774,7 +2818,9 @@ String _homeCatFilter = "सभी";
                                     if (selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड")) {
                                       selCond = "NEW";
                                       selParcel = "food_fruit";
-                                      if (!isLiveCamera) pickedPath = "";
+                                      for (int k = 0; k < 3; k++) {
+                                        if (!slotLive[k]) slotPaths[k] = "";
+                                      }
                                     } else if (selCat.contains("व्हीकल")) {
                                       selParcel = "seller_custom";
                                     }
@@ -2805,7 +2851,6 @@ String _homeCatFilter = "सभी";
                                   ],
                                 ),
                               const SizedBox(height: 8),
-                              // पार्सल व डिलीवरी श्रेणी चुनाव
                               DropdownButtonFormField(
                                 value: selParcel,
                                 isExpanded: true,
@@ -2890,86 +2935,121 @@ String _homeCatFilter = "सभी";
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 8),
-                              // Photo Box
+
+                              const SizedBox(height: 10),
+                              // 3 अनिवार्य इमेज स्लॉट
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF8FAFC),
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.grey.shade300),
+                                  border: Border.all(color: const Color(0xFF9F2089).withOpacity(0.4)),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       strictLiveCamera
-                                          ? "📸 सुरक्षा नियम: फ़्रूट्स व फ़ूड के लिए केवल लाइव GPS कैमरा फ़ोटो मान्य है"
-                                          : "📷 प्रोडक्ट की असली फ़ोटो जोड़ें *",
-                                      style: TextStyle(
-                                        fontSize: 11.5,
+                                          ? "📸 3 लाइव GPS फ़ोटो अनिवार्य (आगे, पीछे व क्लोज़-अप)"
+                                          : "📷 3 असली फ़ोटो अनिवार्य हैं (आगे, पीछे व ज़ूम व्यू) *",
+                                      style: const TextStyle(
+                                        fontSize: 12,
                                         fontWeight: FontWeight.bold,
-                                        color: strictLiveCamera ? const Color(0xFF15803D) : Colors.black87,
+                                        color: Color(0xFF9F2089),
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    if (pickedPath.isNotEmpty)
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: Image.file(
-                                          File(pickedPath),
-                                          height: 110,
-                                          width: double.infinity,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    const SizedBox(height: 8),
                                     Row(
-                                      children: [
-                                        Expanded(
-                                          child: ElevatedButton.icon(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFF15803D),
-                                              foregroundColor: Colors.white,
+                                      children: List.generate(3, (idx) {
+                                        final String p = slotPaths[idx].toString();
+                                        return Expanded(
+                                          child: Container(
+                                            margin: EdgeInsets.only(right: idx < 2 ? 6 : 0),
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: p.isNotEmpty ? const Color(0xFF15803D) : Colors.grey.shade300,
+                                              ),
                                             ),
-                                            icon: const Icon(Icons.camera_alt, size: 17),
-                                            label: const Text("लाइव GPS कैमरा", style: TextStyle(fontSize: 12)),
-                                            onPressed: () async {
-                                              final img = await ImagePicker().pickImage(
-                                                source: ImageSource.camera,
-                                                imageQuality: 75,
-                                              );
-                                              if (img != null) {
-                                                setSheetState(() {
-                                                  pickedPath = img.path;
-                                                  isLiveCamera = true;
-                                                });
-                                              }
-                                            },
-                                          ),
-                                        ),
-                                        if (!strictLiveCamera) ...[
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: OutlinedButton.icon(
-                                              icon: const Icon(Icons.photo_library, size: 17),
-                                              label: const Text("गैलरी से चुनें", style: TextStyle(fontSize: 12)),
-                                              onPressed: () async {
-                                                final img = await ImagePicker().pickImage(
-                                                  source: ImageSource.gallery,
-                                                  imageQuality: 75,
-                                                );
-                                                if (img != null) {
-                                                  setSheetState(() {
-                                                    pickedPath = img.path;
-                                                    isLiveCamera = false;
-                                                  });
-                                                }
-                                              },
+                                            child: Column(
+                                              children: [
+                                                if (p.isNotEmpty)
+                                                  ClipRRect(
+                                                    borderRadius: BorderRadius.circular(6),
+                                                    child: Image.file(File(p), height: 68, width: double.infinity, fit: BoxFit.cover),
+                                                  )
+                                                else
+                                                  Container(
+                                                    height: 68,
+                                                    width: double.infinity,
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.grey.shade100,
+                                                      borderRadius: BorderRadius.circular(6),
+                                                    ),
+                                                    child: const Icon(Icons.add_a_photo, color: Colors.grey, size: 24),
+                                                  ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  slotLabels[idx],
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 2,
+                                                  style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                SizedBox(
+                                                  width: double.infinity,
+                                                  height: 26,
+                                                  child: ElevatedButton(
+                                                    style: ElevatedButton.styleFrom(
+                                                      padding: EdgeInsets.zero,
+                                                      backgroundColor: const Color(0xFF15803D),
+                                                      foregroundColor: Colors.white,
+                                                    ),
+                                                    onPressed: () async {
+                                                      final img = await ImagePicker().pickImage(
+                                                        source: ImageSource.camera,
+                                                        imageQuality: 75,
+                                                      );
+                                                      if (img != null) {
+                                                        setSheetState(() {
+                                                          slotPaths[idx] = img.path;
+                                                          slotLive[idx] = true;
+                                                        });
+                                                      }
+                                                    },
+                                                    child: const Text("कैमरा", style: TextStyle(fontSize: 10)),
+                                                  ),
+                                                ),
+                                                if (!strictLiveCamera) ...[
+                                                  const SizedBox(height: 3),
+                                                  SizedBox(
+                                                    width: double.infinity,
+                                                    height: 24,
+                                                    child: OutlinedButton(
+                                                      style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+                                                      onPressed: () async {
+                                                        final img = await ImagePicker().pickImage(
+                                                          source: ImageSource.gallery,
+                                                          imageQuality: 75,
+                                                        );
+                                                        if (img != null) {
+                                                          setSheetState(() {
+                                                            slotPaths[idx] = img.path;
+                                                            slotLive[idx] = false;
+                                                          });
+                                                        }
+                                                      },
+                                                      child: const Text("गैलरी", style: TextStyle(fontSize: 10)),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
                                             ),
                                           ),
-                                        ],
-                                      ],
+                                        );
+                                      }),
                                     ),
                                   ],
                                 ),
@@ -2979,6 +3059,53 @@ String _homeCatFilter = "सभी";
                                 controller: titleCtl,
                                 decoration: const InputDecoration(
                                   labelText: "प्रोडक्ट / सामान का नाम *",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+
+                              // क्लोथ्स / फ़ैशन के लिए साइज़ व नंबर
+                              if (isClothing) ...[
+                                const SizedBox(height: 8),
+                                TextField(
+                                  controller: sizeCtl,
+                                  decoration: const InputDecoration(
+                                    labelText: "कपड़े की साइज़ / नंबर (जैसे S, M, L, XL या 32, 34) *",
+                                    border: OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                ),
+                              ],
+
+                              // फ़ूड, फ़्रूट्स, ब्यूटी व इलेक्ट्रॉनिक्स में एक्सपायरी / वारंटी डेट
+                              if (needsExpiry) ...[
+                                const SizedBox(height: 8),
+                                TextField(
+                                  controller: expiryCtl,
+                                  decoration: InputDecoration(
+                                    labelText: selCat.contains("इलेक्ट्रॉनिक्स")
+                                        ? "वारंटी / निर्माण वर्ष / वैधता *"
+                                        : "एक्सपायरी डेट / ताज़गी अवधि *",
+                                    border: const OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                ),
+                              ],
+
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: shopNameCtl,
+                                decoration: const InputDecoration(
+                                  labelText: "दुकान / फ़र्म / विक्रेता का नाम *",
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: locCtl,
+                                decoration: const InputDecoration(
+                                  labelText: "दुकान का पूरा पता / लैंडमार्क / शहर-गाँव *",
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -3013,19 +3140,10 @@ String _homeCatFilter = "सभी";
                               ),
                               const SizedBox(height: 8),
                               TextField(
-                                controller: locCtl,
-                                decoration: const InputDecoration(
-                                  labelText: "लोकेशन / शहर-गाँव *",
-                                  border: OutlineInputBorder(),
-                                  isDense: true,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              TextField(
                                 controller: descCtl,
                                 maxLines: 2,
                                 decoration: const InputDecoration(
-                                  labelText: "संक्षिप्त विवरण (कंडीशन / मात्रा)",
+                                  labelText: "संक्षिप्त विवरण (कंडीशन / रंग / मात्रा)",
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -3041,21 +3159,53 @@ String _homeCatFilter = "सभी";
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
                                   onPressed: () {
-                                    if (titleCtl.text.trim().isEmpty || priceCtl.text.trim().isEmpty) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text("⚠️ कृपया नाम और कीमत भरें")),
-                                      );
-                                      return;
-                                    }
-                                    if (strictLiveCamera && (pickedPath.isEmpty || !isLiveCamera)) {
+                                    final bool hasAll3Images =
+                                        slotPaths[0].toString().isNotEmpty &&
+                                        slotPaths[1].toString().isNotEmpty &&
+                                        slotPaths[2].toString().isNotEmpty;
+
+                                    if (!hasAll3Images) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           backgroundColor: Colors.red,
-                                          content: Text("⚠️ फ़्रूट्स व फ़ूड के लिए लाइव GPS कैमरा फ़ोटो अनिवार्य है!"),
+                                          content: Text("⚠️ कृपया तीनों इमेज (आगे, पीछे व क्लोज़-अप) अनिवार्य रूप से जोड़ें!"),
                                         ),
                                       );
                                       return;
                                     }
+                                    if (strictLiveCamera && (!slotLive[0] || !slotLive[1] || !slotLive[2])) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          backgroundColor: Colors.red,
+                                          content: Text("⚠️ फ़्रूट्स व फ़ूड के लिए तीनों लाइव GPS कैमरा फ़ोटो अनिवार्य हैं!"),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if (titleCtl.text.trim().isEmpty ||
+                                        priceCtl.text.trim().isEmpty ||
+                                        shopNameCtl.text.trim().isEmpty ||
+                                        locCtl.text.trim().isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text("⚠️ कृपया नाम, दुकान का नाम, पूरा पता और कीमत भरें"),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if (isClothing && sizeCtl.text.trim().isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("⚠️ कृपया कपड़े की साइज़ / नंबर भरें")),
+                                      );
+                                      return;
+                                    }
+                                    if (needsExpiry && expiryCtl.text.trim().isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("⚠️ कृपया एक्सपायरी / वैधता डेट भरें")),
+                                      );
+                                      return;
+                                    }
+
                                     final int pr = int.tryParse(priceCtl.text.trim()) ?? 0;
                                     final int mrpVal = int.tryParse(mrpCtl.text.trim()) ?? pr;
                                     final int wtVal = int.tryParse(weightCtl.text.trim()) ?? 1;
@@ -3067,7 +3217,10 @@ String _homeCatFilter = "सभी";
                                         "condition": selCond,
                                         "price": pr,
                                         "mrp": mrpVal,
-                                        "location": locCtl.text.trim().isEmpty ? "स्थानीय बाज़ार" : locCtl.text.trim(),
+                                        "shopName": shopNameCtl.text.trim(),
+                                        "location": locCtl.text.trim(),
+                                        "clothSize": sizeCtl.text.trim(),
+                                        "expiryDate": expiryCtl.text.trim(),
                                         "parcelType": selParcel,
                                         "weightKg": wtVal,
                                         "sellerDistanceRates": {
@@ -3077,22 +3230,22 @@ String _homeCatFilter = "सभी";
                                           "40": int.tryParse(r40Ctl.text.trim()) ?? 450,
                                           "50": int.tryParse(r50Ctl.text.trim()) ?? 550,
                                         },
-                                        "handover": selParcel == "seller_custom"
-                                            ? "सेलर होम डिलीवरी या सेल्फ़-पिकअप"
-                                            : "कम्यूटर डिलीवरी उपलब्ध",
-                                        "seller": (AppState.userProfile["fullName"] ?? "").toString().isEmpty
-                                            ? "अंडा एक्सप्रेस विक्रेता"
-                                            : AppState.userProfile["fullName"],
+                                        "seller": shopNameCtl.text.trim(),
                                         "desc": descCtl.text.trim().isEmpty ? "सत्यापित मार्केटप्लेस लिस्टिंग" : descCtl.text.trim(),
-                                        "imagePath": pickedPath,
-                                        "isLiveGpsPhoto": isLiveCamera,
+                                        "imagePath": slotPaths[0].toString(),
+                                        "imagePaths": [
+                                          slotPaths[0].toString(),
+                                          slotPaths[1].toString(),
+                                          slotPaths[2].toString(),
+                                        ],
+                                        "isLiveGpsPhoto": slotLive[0] && slotLive[1] && slotLive[2],
                                       });
                                     });
                                     Navigator.pop(sCtx2);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         backgroundColor: Color(0xFF15803D),
-                                        content: Text("✅ आपकी लिस्टिंग मार्केटप्लेस में लाइव हो गई!"),
+                                        content: Text("✅ 3 फ़ोटो और पूरी जानकारी के साथ विज्ञापन लाइव हो गया!"),
                                       ),
                                     );
                                   },
@@ -3107,7 +3260,7 @@ String _homeCatFilter = "सभी";
                   ),
                 );
               }
-              
+
               return Scaffold(
                 backgroundColor: const Color(0xFFF4F6F5),
                 appBar: AppBar(
@@ -3358,7 +3511,7 @@ String _homeCatFilter = "सभी";
                                               ),
                                               const SizedBox(height: 4),
                                               Text(
-                                                isSellerCustom ? "🤝 सेलर विज़िट / होम डिलीवरी" : "🛵 कम्यूटर डिलीवरी",
+                                                isSellerCustom ? "🤝 सेलर विज़िट / होम डिलीवरी" : "🛵 होम डिलीवरी उपलब्ध",
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
@@ -3385,7 +3538,7 @@ String _homeCatFilter = "सभी";
         },
       ),
     );
-      }
+        }
                                             
   String _homeEggSub = "सभी";
 
