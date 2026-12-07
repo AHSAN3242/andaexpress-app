@@ -2309,7 +2309,10 @@ String _homeCatFilter = "सभी";
                 int qty = 1;
                 int selectedDist = 30;
                 bool isSelfPickup = (item["condition"] == "OLD" && isSellerCustom);
-                String deliveryTimeSlot = "आज शाम तक (Today Evening)";
+                                String selectedDayLabel = (DateTime.now().hour >= 15) ? "कल (Tomorrow)" : "आज (Today)";
+                String selectedSlotLabel = (DateTime.now().hour >= 8 && DateTime.now().hour < 15)
+                    ? "🌇 शाम का ऑर्डर"
+                    : "☀️ दोपहर का ऑर्डर";
                 final bool sellerAllowsCod = item["allowCod"] == true;
                 String buyerPayMode = "Online Payment (Admin Escrow)";
                 showModalBottomSheet(
@@ -2546,26 +2549,79 @@ String _homeCatFilter = "सभी";
 
                               const Divider(height: 20),
 
-                              if (isPerishable) ...[
-                                const Text("🕒 डिलीवरी कब चाहिए? (ताज़ा आइटम स्लॉट)",
+                                if (isPerishable) ...[
+                                const Text("📅 डिलीवरी का दिन और ऑर्डर स्लॉट चुनें:",
                                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF9F2089))),
                                 const SizedBox(height: 6),
                                 Wrap(
                                   spacing: 6,
                                   runSpacing: 6,
-                                  children: [
-                                    "⚡ आज अभी (Urgent)",
-                                    "🌇 आज शाम तक (Today Evening)",
-                                    "📅 कल (Tomorrow)",
-                                  ].map((slot) {
-                                    final bool sel = deliveryTimeSlot == slot;
+                                  children: ["आज (Today)", "कल (Tomorrow)", "परसों (Day After)"].map((day) {
+                                    final bool selDay = selectedDayLabel == day;
                                     return ChoiceChip(
-                                      label: Text(slot, style: TextStyle(fontSize: 11.5, color: sel ? Colors.white : Colors.black87)),
-                                      selected: sel,
-                                      selectedColor: const Color(0xFF15803D),
-                                      onSelected: (_) => setAdState(() => deliveryTimeSlot = slot),
+                                      label: Text(day, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: selDay ? Colors.white : Colors.black87)),
+                                      selected: selDay,
+                                      selectedColor: const Color(0xFF9F2089),
+                                      onSelected: (_) {
+                                        setAdState(() {
+                                          selectedDayLabel = day;
+                                          if (day == "आज (Today)" && DateTime.now().hour >= 8) {
+                                            selectedSlotLabel = "🌇 शाम का ऑर्डर";
+                                          }
+                                        });
+                                      },
                                     );
                                   }).toList(),
+                                ),
+                                const SizedBox(height: 8),
+                                Builder(
+                                  builder: (_) {
+                                    final int nowHr = DateTime.now().hour;
+                                    final bool isToday = selectedDayLabel == "आज (Today)";
+                                    final bool afternoonClosed = isToday && nowHr >= 8;
+                                    final bool eveningClosed = isToday && nowHr >= 15;
+
+                                    if (isToday && eveningClosed) {
+                                      return Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFFEF3C7),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Text(
+                                          "आज के लिए बुकिंग का समय समाप्त हो चुका है। कृपया ऊपर 'कल (Tomorrow)' चुनें।",
+                                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                                        ),
+                                      );
+                                    }
+
+                                    return Wrap(
+                                      spacing: 8,
+                                      runSpacing: 6,
+                                      children: [
+                                        if (!afternoonClosed)
+                                          ChoiceChip(
+                                            label: Text(
+                                              "☀️ दोपहर का ऑर्डर",
+                                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: selectedSlotLabel == "☀️ दोपहर का ऑर्डर" ? Colors.white : Colors.black87),
+                                            ),
+                                            selected: selectedSlotLabel == "☀️ दोपहर का ऑर्डर",
+                                            selectedColor: const Color(0xFF15803D),
+                                            onSelected: (_) => setAdState(() => selectedSlotLabel = "☀️ दोपहर का ऑर्डर"),
+                                          ),
+                                        if (!eveningClosed)
+                                          ChoiceChip(
+                                            label: Text(
+                                              "🌇 शाम का ऑर्डर",
+                                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: selectedSlotLabel == "🌇 शाम का ऑर्डर" ? Colors.white : Colors.black87),
+                                            ),
+                                            selected: selectedSlotLabel == "🌇 शाम का ऑर्डर",
+                                            selectedColor: const Color(0xFF15803D),
+                                            onSelected: (_) => setAdState(() => selectedSlotLabel = "🌇 शाम का ऑर्डर"),
+                                          ),
+                                      ],
+                                    );
+                                  },
                                 ),
                                 const SizedBox(height: 10),
                               ],
