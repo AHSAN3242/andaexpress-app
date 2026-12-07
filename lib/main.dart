@@ -2732,6 +2732,11 @@ String _homeCatFilter = "सभी";
                 String selCat = "👕 क्लोथ्स";
                 String selCond = "NEW";
                 String selParcel = "small_1kg";
+                bool isReturnable = false;
+                bool allowHomeDelivery = true;
+                bool allowDirectPickup = true;
+                final allClothSizes = ["S", "M", "L", "XL", "XXL", "XXXL", "18", "20", "22", "24", "26", "28", "30", "32", "34", "36", "38", "40"];
+                final Map sizeQtyControllers = {};
 
                 // 3 अनिवार्य इमेज स्लॉट (आगे, पीछे, क्लोज़-अप)
                 final List slotPaths = ["", "", ""];
@@ -3064,15 +3069,111 @@ String _homeCatFilter = "सभी";
                                 ),
                               ),
 
-                              // क्लोथ्स / फ़ैशन के लिए साइज़ व नंबर
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: FilterChip(
+                                      label: const Center(child: Text("🔄 रिटर्नेबल")),
+                                      selected: isReturnable,
+                                      selectedColor: const Color(0xFFDCFCE7),
+                                      onSelected: (v) => setSheetState(() => isReturnable = true),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: FilterChip(
+                                      label: const Center(child: Text("🚫 नॉन-रिटर्नेबल")),
+                                      selected: !isReturnable,
+                                      selectedColor: const Color(0xFFFEE2E2),
+                                      onSelected: (v) => setSheetState(() => isReturnable = false),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: FilterChip(
+                                      label: const Center(child: Text("🛵 होम डिलीवरी")),
+                                      selected: allowHomeDelivery,
+                                      selectedColor: const Color(0xFFF3E8FF),
+                                      onSelected: (v) => setSheetState(() => allowHomeDelivery = v),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: FilterChip(
+                                      label: const Center(child: Text("🤝 डायरेक्ट पिकअप")),
+                                      selected: allowDirectPickup,
+                                      selectedColor: const Color(0xFFFEF3C7),
+                                      onSelected: (v) => setSheetState(() => allowDirectPickup = v),
+                                    ),
+                                  ),
+                                ],
+                              ),
                               if (isClothing) ...[
                                 const SizedBox(height: 8),
-                                TextField(
-                                  controller: sizeCtl,
-                                  decoration: const InputDecoration(
-                                    labelText: "कपड़े की साइज़ / नंबर (जैसे S, M, L, XL या 32, 34) *",
-                                    border: OutlineInputBorder(),
-                                    isDense: true,
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF8FAFC),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: Colors.grey.shade300),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text("📏 उपलब्ध साइज़ / नंबर पर टिक लगाएं:",
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
+                                      const SizedBox(height: 6),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: allClothSizes.map((sz) {
+                                          final bool isTicked = sizeQtyControllers.containsKey(sz);
+                                          return FilterChip(
+                                            label: Text(sz, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: isTicked ? Colors.white : Colors.black87)),
+                                            selected: isTicked,
+                                            selectedColor: const Color(0xFF15803D),
+                                            onSelected: (checked) {
+                                              setSheetState(() {
+                                                if (checked) {
+                                                  sizeQtyControllers[sz] = TextEditingController(text: "1");
+                                                } else {
+                                                  sizeQtyControllers.remove(sz);
+                                                }
+                                              });
+                                            },
+                                          );
+                                        }).toList(),
+                                      ),
+                                      if (sizeQtyControllers.isNotEmpty) ...[
+                                        const SizedBox(height: 8),
+                                        const Text("📦 टिक की गई साइज़ के उपलब्ध पीस लिखें:",
+                                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.black87)),
+                                        const SizedBox(height: 6),
+                                        Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          children: sizeQtyControllers.keys.map((sz) {
+                                            return SizedBox(
+                                              width: 95,
+                                              child: TextField(
+                                                controller: sizeQtyControllers[sz],
+                                                keyboardType: TextInputType.number,
+                                                decoration: InputDecoration(
+                                                  labelText: "$sz पीस",
+                                                  border: const OutlineInputBorder(),
+                                                  isDense: true,
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
                               ],
@@ -3193,12 +3294,21 @@ String _homeCatFilter = "सभी";
                                       );
                                       return;
                                     }
-                                    if (isClothing && sizeCtl.text.trim().isEmpty) {
+                                      if (isClothing && sizeQtyControllers.isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text("⚠️ कृपया कपड़े की साइज़ / नंबर भरें")),
+                                        const SnackBar(content: Text("⚠️ कृपया कम से कम एक कपड़े की साइज़ पर टिक लगाएं")),
                                       );
                                       return;
                                     }
+                                    if (!allowHomeDelivery && !allowDirectPickup) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("⚠️ होम डिलीवरी या डायरेक्ट पिकअप में से कम से कम एक चुनें")),
+                                      );
+                                      return;
+                                    }
+                                    final String formattedSizes = sizeQtyControllers.keys
+                                        .map((k) => "$k (${sizeQtyControllers[k].text.trim()} पीस)")
+                                        .join(", ");
                                     if (needsExpiry && expiryCtl.text.trim().isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(content: Text("⚠️ कृपया एक्सपायरी / वैधता डेट भरें")),
@@ -3219,7 +3329,10 @@ String _homeCatFilter = "सभी";
                                         "mrp": mrpVal,
                                         "shopName": shopNameCtl.text.trim(),
                                         "location": locCtl.text.trim(),
-                                        "clothSize": sizeCtl.text.trim(),
+                                        "clothSize": formattedSizes,
+                                        "isReturnable": isReturnable,
+                                        "allowHomeDelivery": allowHomeDelivery,
+                                        "allowDirectPickup": allowDirectPickup,
                                         "expiryDate": expiryCtl.text.trim(),
                                         "parcelType": selParcel,
                                         "weightKg": wtVal,
