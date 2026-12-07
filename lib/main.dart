@@ -1041,7 +1041,7 @@ product['qty'] = updatedStock;
   String selectedPayOption = "upi"; // डिफ़ॉल्ट हमेशा Pay After Delivery via UPI
     final DateTime nowLocal = DateTime.now();
 final DateTime todayOnly = DateTime(nowLocal.year, nowLocal.month, nowLocal.day);
-final List<DateTime> availDates = List.generate(7, (idx) => todayOnly.add(Duration(days: idx)));
+    final List<DateTime> availDates = List.generate(30, (idx) => todayOnly.add(Duration(days: idx)));
 int? selectedDateIdx;
     
     for (var itm in _cartItems) {
@@ -1161,7 +1161,39 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
 }),
               const SizedBox(height: 6),
               Text("📍 स्रोत फार्म: ${_cartItems.first['farm']} (${maxDistanceKm.toStringAsFixed(1)} किमी)", style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
-                                     const Text("📅 पसंदीदा डिलीवरी तारीख चुनें (जिस दिन आपको माल चाहिए):", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Text("📅 पसंदीदा डिलीवरी तारीख चुनें (30 दिन तक):",
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      ),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          backgroundColor: const Color(0xFFDCFCE7),
+                        ),
+                        icon: const Icon(Icons.calendar_month, size: 16, color: Color(0xFF15803D)),
+                        label: const Text("कैलेंडर",
+                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: ctx,
+                            initialDate: selectedDateIdx != null ? availDates[selectedDateIdx!] : todayOnly,
+                            firstDate: todayOnly,
+                            lastDate: todayOnly.add(const Duration(days: 29)),
+                          );
+                          if (picked != null) {
+                            final diff = DateTime(picked.year, picked.month, picked.day).difference(todayOnly).inDays;
+                            if (diff >= 0 && diff < availDates.length) {
+                              setMState(() => selectedDateIdx = diff);
+                            }
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                  
                         const SizedBox(height: 6),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
@@ -2309,7 +2341,18 @@ String _homeCatFilter = "सभी";
                 int qty = 1;
                 int selectedDist = 30;
                 bool isSelfPickup = (item["condition"] == "OLD" && isSellerCustom);
-                                String selectedDayLabel = (DateTime.now().hour >= 15) ? "कल (Tomorrow)" : "आज (Today)";
+                 DateTime selectedBookingDate = (DateTime.now().hour >= 15)
+                    ? DateTime.now().add(const Duration(days: 1))
+                    : DateTime.now();
+                String formatShortDate(DateTime d) {
+                  final now = DateTime.now();
+                  final diff = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+                  final base = "${d.day}/${d.month}";
+                  if (diff == 0) return "$base (आज)";
+                  if (diff == 1) return "$base (कल)";
+                  return base;
+                }
+                String selectedDayLabel = formatShortDate(selectedBookingDate);
                 String selectedSlotLabel = (DateTime.now().hour >= 8 && DateTime.now().hour < 15)
                     ? "🌇 शाम का ऑर्डर"
                     : "☀️ दोपहर का ऑर्डर";
@@ -2549,37 +2592,88 @@ String _homeCatFilter = "सभी";
 
                               const Divider(height: 20),
 
-                                if (isPerishable) ...[
-                                const Text("📅 डिलीवरी का दिन और ऑर्डर स्लॉट चुनें:",
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF9F2089))),
-                                const SizedBox(height: 6),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: ["आज (Today)", "कल (Tomorrow)", "परसों (Day After)"].map((day) {
-                                    final bool selDay = selectedDayLabel == day;
-                                    return ChoiceChip(
-                                      label: Text(day, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: selDay ? Colors.white : Colors.black87)),
-                                      selected: selDay,
-                                      selectedColor: const Color(0xFF9F2089),
-                                      onSelected: (_) {
-                                        setAdState(() {
-                                          selectedDayLabel = day;
-                                          if (day == "आज (Today)" && DateTime.now().hour >= 8) {
-                                            selectedSlotLabel = "🌇 शाम का ऑर्डर";
-                                          }
-                                        });
+                                                              if (isPerishable) ...[
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text("📅 डिलीवरी तारीख (30 दिन तक):",
+                                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF9F2089))),
+                                    TextButton.icon(
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                        backgroundColor: const Color(0xFFF3E8FF),
+                                      ),
+                                      icon: const Icon(Icons.calendar_month, size: 16, color: Color(0xFF9F2089)),
+                                      label: const Text("कैलेंडर खोलें",
+                                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
+                                      onPressed: () async {
+                                        final picked = await showDatePicker(
+                                          context: adCtx2,
+                                          initialDate: selectedBookingDate,
+                                          firstDate: DateTime.now(),
+                                          lastDate: DateTime.now().add(const Duration(days: 30)),
+                                        );
+                                        if (picked != null) {
+                                          setAdState(() {
+                                            selectedBookingDate = picked;
+                                            selectedDayLabel = formatShortDate(picked);
+                                            final now = DateTime.now();
+                                            final isSameToday = picked.year == now.year && picked.month == now.month && picked.day == now.day;
+                                            if (isSameToday && now.hour >= 8) {
+                                              selectedSlotLabel = "🌇 शाम का ऑर्डर";
+                                            }
+                                          });
+                                        }
                                       },
-                                    );
-                                  }).toList(),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                SizedBox(
+                                  height: 38,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: 30,
+                                    itemBuilder: (_, idx) {
+                                      final d = DateTime.now().add(Duration(days: idx));
+                                      final lbl = formatShortDate(d);
+                                      final bool selDay = selectedDayLabel == lbl;
+                                      return Padding(
+                                        padding: const EdgeInsets.only(right: 6),
+                                        child: ChoiceChip(
+                                          label: Text(
+                                            lbl,
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: selDay ? Colors.white : Colors.black87,
+                                            ),
+                                          ),
+                                          selected: selDay,
+                                          selectedColor: const Color(0xFF9F2089),
+                                          onSelected: (_) {
+                                            setAdState(() {
+                                              selectedBookingDate = d;
+                                              selectedDayLabel = lbl;
+                                              if (idx == 0 && DateTime.now().hour >= 8) {
+                                                selectedSlotLabel = "🌇 शाम का ऑर्डर";
+                                              }
+                                            });
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 Builder(
                                   builder: (_) {
-                                    final int nowHr = DateTime.now().hour;
-                                    final bool isToday = selectedDayLabel == "आज (Today)";
-                                    final bool afternoonClosed = isToday && nowHr >= 8;
-                                    final bool eveningClosed = isToday && nowHr >= 15;
+                                    final now = DateTime.now();
+                                    final bool isToday = selectedBookingDate.year == now.year &&
+                                        selectedBookingDate.month == now.month &&
+                                        selectedBookingDate.day == now.day;
+                                    final bool afternoonClosed = isToday && now.hour >= 8;
+                                    final bool eveningClosed = isToday && now.hour >= 15;
 
                                     if (isToday && eveningClosed) {
                                       return Container(
@@ -2589,7 +2683,7 @@ String _homeCatFilter = "सभी";
                                           borderRadius: BorderRadius.circular(8),
                                         ),
                                         child: const Text(
-                                          "आज के लिए बुकिंग का समय समाप्त हो चुका है। कृपया ऊपर 'कल (Tomorrow)' चुनें।",
+                                          "आज के लिए बुकिंग का समय समाप्त हो चुका है। कृपया ऊपर अगली तारीख चुनें।",
                                           style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
                                         ),
                                       );
@@ -2625,6 +2719,7 @@ String _homeCatFilter = "सभी";
                                 ),
                                 const SizedBox(height: 10),
                               ],
+                            
                               const Text("🚚 डिलीवरी मोड व दूरी चुनें",
                                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF15803D))),
                               const SizedBox(height: 6),
