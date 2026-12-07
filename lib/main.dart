@@ -2310,7 +2310,8 @@ String _homeCatFilter = "सभी";
                 int selectedDist = 30;
                 bool isSelfPickup = (item["condition"] == "OLD" && isSellerCustom);
                 String deliveryTimeSlot = "आज शाम तक (Today Evening)";
-
+                final bool sellerAllowsCod = item["allowCod"] == true;
+                String buyerPayMode = "Online Payment (Admin Escrow)";
                 showModalBottomSheet(
                   context: ctx,
                   isScrollControlled: true,
@@ -2627,7 +2628,60 @@ String _homeCatFilter = "सभी";
                                   onChanged: (v) => setAdState(() => selectedDist = int.parse(v.toString())),
                                 ),
                               ],
-
+                              const SizedBox(height: 10),
+                              const Text("💳 पेमेंट मोड चुनें (एडमिन एस्क्रो सुरक्षित):",
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF9F2089))),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ChoiceChip(
+                                      label: Center(
+                                        child: Text(
+                                          "💳 ऑनलाइन पेमेंट",
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: buyerPayMode.startsWith("Online") ? Colors.white : Colors.black87,
+                                          ),
+                                        ),
+                                      ),
+                                      selected: buyerPayMode.startsWith("Online"),
+                                      selectedColor: const Color(0xFF15803D),
+                                      onSelected: (_) => setAdState(() => buyerPayMode = "Online Payment (Admin Escrow)"),
+                                    ),
+                                  ),
+                                  if (sellerAllowsCod) ...[
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: ChoiceChip(
+                                        label: Center(
+                                          child: Text(
+                                            "💵 कैश ऑन डिलीवरी",
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: buyerPayMode.startsWith("COD") ? Colors.white : Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                        selected: buyerPayMode.startsWith("COD"),
+                                        selectedColor: const Color(0xFFB45309),
+                                        onSelected: (_) => setAdState(() => buyerPayMode = "COD (Cash on Delivery)"),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (!sellerAllowsCod)
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    "ℹ️ इस आइटम पर सेलर ने केवल ऑनलाइन पेमेंट की अनुमति दी है (डिलीवरी के बाद एडमिन वॉलेट से डिस्ट्रीब्यूट होगा)।",
+                                    style: TextStyle(fontSize: 11, color: Colors.black54),
+                                  ),
+                                ),
+                              
                               const SizedBox(height: 12),
 
                               Container(
@@ -2712,7 +2766,9 @@ String _homeCatFilter = "सभी";
                                         "qty": 1,
                                         "cat": item["category"],
                                         "deliverySlot": isPerishable ? deliveryTimeSlot : "Standard",
-                                      });
+                                        "payMode": buyerPayMode,
+                                        "settlement": "Admin Escrow -> Seller: ₹${itemTotal.toStringAsFixed(0)}, Delivery: ₹${dCharge.toStringAsFixed(0)}, Fee: ₹${pFee.toStringAsFixed(2)}",
+                                        });
                                     });
                                     _showCheckout();
                                   },
@@ -2735,6 +2791,7 @@ String _homeCatFilter = "सभी";
                 bool isReturnable = false;
                 bool allowHomeDelivery = true;
                 bool allowDirectPickup = true;
+                bool allowCod = false;
                 final allClothSizes = ["S", "M", "L", "XL", "XXL", "XXXL", "18", "20", "22", "24", "26", "28", "30", "32", "34", "36", "38", "40"];
                 final Map sizeQtyControllers = {};
 
@@ -3113,6 +3170,24 @@ String _homeCatFilter = "सभी";
                                   ),
                                 ],
                               ),
+                                                          const SizedBox(height: 6),
+                              FilterChip(
+                                label: Center(
+                                  child: Text(
+                                    allowCod
+                                        ? "💵 कैश ऑन डिलीवरी (COD): अनुमति है ✅"
+                                        : "💵 कैश ऑन डिलीवरी (COD) अनुमति दें",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                      color: allowCod ? const Color(0xFF15803D) : Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                                selected: allowCod,
+                                selectedColor: const Color(0xFFDCFCE7),
+                                onSelected: (v) => setSheetState(() => allowCod = v),
+                              ),
                               if (isClothing) ...[
                                 const SizedBox(height: 8),
                                 Container(
@@ -3333,6 +3408,7 @@ String _homeCatFilter = "सभी";
                                         "isReturnable": isReturnable,
                                         "allowHomeDelivery": allowHomeDelivery,
                                         "allowDirectPickup": allowDirectPickup,
+                                        "allowCod": allowCod,
                                         "expiryDate": expiryCtl.text.trim(),
                                         "parcelType": selParcel,
                                         "weightKg": wtVal,
