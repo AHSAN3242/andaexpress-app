@@ -2821,7 +2821,7 @@ String _homeCatFilter = "सभी";
                                         "price": grandTotal.round(),
                                         "qty": 1,
                                         "cat": item["category"],
-                                        "deliverySlot": isPerishable ? deliveryTimeSlot : "Standard",
+                                        "deliverySlot": isPerishable ? "$selectedDayLabel • $selectedSlotLabel" : "Standard",
                                         "payMode": buyerPayMode,
                                         "settlement": "Admin Escrow -> Seller: ₹${itemTotal.toStringAsFixed(0)}, Delivery: ₹${dCharge.toStringAsFixed(0)}, Fee: ₹${pFee.toStringAsFixed(2)}",
                                         });
