@@ -3791,7 +3791,6 @@ String _homeCatFilter = "सभी";
                                       ),
             ],
           ),
-        ),
         if (AppState.marketplaceItems.isNotEmpty) ...[
           Container(
             width: double.infinity,
