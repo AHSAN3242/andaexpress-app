@@ -2048,7 +2048,7 @@ String _homeCatFilter = "सभी";
       "सभी",
       "📱 इलेक्ट्रॉनिक्स",
       "🏍️ व्हीकल",
-      "👗 फ़ैशन",
+      "⌚ फैशन व एक्सेसरीज़",
       "🏠 होम एंड किचन",
       "🍱 फ़ूड व डिशेज़",
       "🍎 फ़्रूट्स",
@@ -2340,10 +2340,8 @@ String _homeCatFilter = "सभी";
                 int selectedImgIdx = 0;
                 int qty = 1;
                 int selectedDist = 30;
-                bool isSelfPickup = (item["condition"] == "OLD" && isSellerCustom);
-                 DateTime selectedBookingDate = (DateTime.now().hour >= 15)
-                    ? DateTime.now().add(const Duration(days: 1))
-                    : DateTime.now();
+                 bool? isSelfPickup;
+                DateTime? selectedBookingDate;
                 String formatShortDate(DateTime d) {
                   final now = DateTime.now();
                   final diff = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inDays;
@@ -2352,12 +2350,10 @@ String _homeCatFilter = "सभी";
                   if (diff == 1) return "$base (कल)";
                   return base;
                 }
-                String selectedDayLabel = formatShortDate(selectedBookingDate);
-                String selectedSlotLabel = (DateTime.now().hour >= 8 && DateTime.now().hour < 15)
-                    ? "🌇 शाम का ऑर्डर"
-                    : "☀️ दोपहर का ऑर्डर";
+                                String selectedDayLabel = "";
+                String selectedSlotLabel = "";
                 final bool sellerAllowsCod = item["allowCod"] == true;
-                String buyerPayMode = "Online Payment (Admin Escrow)";
+                String buyerPayMode = "";
                 showModalBottomSheet(
                   context: ctx,
                   isScrollControlled: true,
@@ -2369,7 +2365,7 @@ String _homeCatFilter = "सभी";
                       final double unitPrice = (item["price"] ?? 0).toDouble();
                       final double itemTotal = unitPrice * qty;
                       final double pFee = calcPlatformFee(itemTotal);
-                      final double dCharge = calcDeliveryCharge(item, selectedDist, qty, isSelfPickup);
+                      final double dCharge = calcDeliveryCharge(item, selectedDist, qty, isSelfPickup == true);
                       final double grandTotal = itemTotal + pFee + dCharge;
 
                       final String activeImgPath =
@@ -2609,7 +2605,7 @@ String _homeCatFilter = "सभी";
                                       onPressed: () async {
                                         final picked = await showDatePicker(
                                           context: adCtx2,
-                                          initialDate: selectedBookingDate,
+                                         initialDate: selectedBookingDate ?? DateTime.now(),
                                           firstDate: DateTime.now(),
                                           lastDate: DateTime.now().add(const Duration(days: 30)),
                                         );
@@ -2669,9 +2665,10 @@ String _homeCatFilter = "सभी";
                                 Builder(
                                   builder: (_) {
                                     final now = DateTime.now();
-                                    final bool isToday = selectedBookingDate.year == now.year &&
-                                        selectedBookingDate.month == now.month &&
-                                        selectedBookingDate.day == now.day;
+                                    final bool isToday = selectedBookingDate != null &&
+                        selectedBookingDate!.year == now.year &&
+                        selectedBookingDate!.month == now.month &&
+                        selectedBookingDate!.day == now.day;
                                     final bool afternoonClosed = isToday && now.hour >= 8;
                                     final bool eveningClosed = isToday && now.hour >= 15;
 
@@ -2730,10 +2727,10 @@ String _homeCatFilter = "सभी";
                                       label: Center(
                                         child: Text(
                                           isSellerCustom ? "🚚 सेलर होम डिलीवरी" : "🛵 होम डिलीवरी",
-                                          style: TextStyle(fontSize: 11.5, color: !isSelfPickup ? Colors.white : Colors.black87),
-                                        ),
-                                      ),
-                                      selected: !isSelfPickup,
+                         style: TextStyle(fontSize: 11.5, color: isSelfPickup == false ? Colors.white : Colors.black87),
+                        ),
+                      ),
+                      selected: isSelfPickup == false,
                                       selectedColor: const Color(0xFF9F2089),
                                       onSelected: (_) => setAdState(() => isSelfPickup = false),
                                     ),
@@ -2744,10 +2741,10 @@ String _homeCatFilter = "सभी";
                                       label: Center(
                                         child: Text(
                                           "🤝 सेल्फ़-पिकअप (₹0)",
-                                          style: TextStyle(fontSize: 11.5, color: isSelfPickup ? Colors.white : Colors.black87),
+                                        style: TextStyle(fontSize: 11.5, color: isSelfPickup == true ? Colors.white : Colors.black87),
                                         ),
                                       ),
-                                      selected: isSelfPickup,
+                                       selected: isSelfPickup == true,
                                       selectedColor: const Color(0xFF15803D),
                                       onSelected: (_) => setAdState(() => isSelfPickup = true),
                                     ),
@@ -2755,7 +2752,7 @@ String _homeCatFilter = "सभी";
                                 ],
                               ),
 
-                              if (!isSelfPickup) ...[
+                                if (isSelfPickup == false) ...[
                                 const SizedBox(height: 8),
                                 DropdownButtonFormField(
                                   value: selectedDist,
@@ -2856,7 +2853,7 @@ String _homeCatFilter = "सभी";
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
-                                          isSelfPickup
+                                          isSelfPickup == true
     ? "डिलीवरी भाड़ा (सेल्फ़-पिकअप):"
     : (isSellerCustom ? "सेलर होम डिलीवरी भाड़ा:" : "होम डिलीवरी भाड़ा:"),
                                           style: const TextStyle(fontSize: 12.5),
@@ -2908,20 +2905,32 @@ String _homeCatFilter = "सभी";
                                     "Buy Now • ₹${grandTotal.toStringAsFixed(2)}",
                                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                   ),
-                                  onPressed: () {
+                                                                    onPressed: () {
+                                    if ((isPerishable && (selectedBookingDate == null || selectedSlotLabel.isEmpty)) ||
+                                        isSelfPickup == null ||
+                                        buyerPayMode.isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          backgroundColor: Colors.red,
+                                          content: Text("⚠️ कृपया पहले तारीख/स्लॉट, डिलीवरी मोड और पेमेंट का तरीका चुनें!"),
+                                        ),
+                                      );
+                                      return;
+                                    }
                                     Navigator.pop(adCtx2);
                                     setState(() {
                                       _cartItems.add({
-                                        "items": "${item['title']} (${isSelfPickup ? 'Self-Pickup' : '$selectedDist km'})",
+                                        "items": "${item['title']} (${(isSelfPickup == true) ? 'Self-Pickup' : '$selectedDist km'})",
                                         "price": grandTotal.round(),
                                         "qty": 1,
                                         "cat": item["category"],
                                         "deliverySlot": isPerishable ? "$selectedDayLabel • $selectedSlotLabel" : "Standard",
                                         "payMode": buyerPayMode,
                                         "settlement": "Admin Escrow -> Seller: ₹${itemTotal.toStringAsFixed(0)}, Delivery: ₹${dCharge.toStringAsFixed(0)}, Fee: ₹${pFee.toStringAsFixed(2)}",
-                                        });
+                                      });
                                     });
                                     _showCheckout();
+                                  },
                                   },
                                 ),
                               ),
@@ -2939,9 +2948,9 @@ String _homeCatFilter = "सभी";
                 String selCat = "👕 क्लोथ्स";
                 String selCond = "NEW";
                 String selParcel = "small_1kg";
-                bool isReturnable = false;
-                bool allowHomeDelivery = true;
-                bool allowDirectPickup = true;
+                bool? isReturnable;
+                bool allowHomeDelivery = false;
+                bool allowDirectPickup = false;
                 bool allowCod = false;
                 final allClothSizes = ["S", "M", "L", "XL", "XXL", "XXXL", "18", "20", "22", "24", "26", "28", "30", "32", "34", "36", "38", "40"];
                 final Map sizeQtyControllers = {};
@@ -2985,8 +2994,7 @@ String _homeCatFilter = "सभी";
                     builder: (sCtx2, setSheetState) {
                       final bool strictLiveCamera =
                           selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड");
-                      final bool isClothing =
-                          selCat.contains("क्लोथ्स") || selCat.contains("फ़ैशन");
+                       final bool isClothing = selCat.contains("क्लॉथ");
                       final bool needsExpiry =
                           selCat.contains("फ़्रूट्स") ||
                           selCat.contains("फ़ूड") ||
@@ -3283,7 +3291,7 @@ String _homeCatFilter = "सभी";
                                   Expanded(
                                     child: FilterChip(
                                       label: const Center(child: Text("🔄 रिटर्नेबल")),
-                                      selected: isReturnable,
+                                      selected: isReturnable == true,
                                       selectedColor: const Color(0xFFDCFCE7),
                                       onSelected: (v) => setSheetState(() => isReturnable = true),
                                     ),
@@ -3292,7 +3300,7 @@ String _homeCatFilter = "सभी";
                                   Expanded(
                                     child: FilterChip(
                                       label: const Center(child: Text("🚫 नॉन-रिटर्नेबल")),
-                                      selected: !isReturnable,
+                                      selected: isReturnable == false,
                                       selectedColor: const Color(0xFFFEE2E2),
                                       onSelected: (v) => setSheetState(() => isReturnable = false),
                                     ),
@@ -3526,6 +3534,12 @@ String _homeCatFilter = "सभी";
                                       );
                                       return;
                                     }
+                                                                        if (isReturnable == null) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("⚠️ कृपया 'रिटर्नेबल' या 'नॉन-रिटर्नेबल' में से एक चुनें")),
+                                      );
+                                      return;
+                                                                        }
                                     if (!allowHomeDelivery && !allowDirectPickup) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(content: Text("⚠️ होम डिलीवरी या डायरेक्ट पिकअप में से कम से कम एक चुनें")),
