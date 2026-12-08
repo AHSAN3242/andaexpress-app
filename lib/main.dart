@@ -143,7 +143,7 @@ class AndaRoot extends StatefulWidget {
 }
 
 class _AndaRootState extends State<AndaRoot> {
-  String _lang = "hi", _role = "buyer";
+  String _role = "buyer";
   final _phone = TextEditingController(), _otp = TextEditingController();
   bool _sent = false;
   bool _agreeAllRules = false;
@@ -257,28 +257,39 @@ class _AndaRootState extends State<AndaRoot> {
 
   @override
   Widget build(BuildContext context) {
-    final cur = _t[_lang]!;
+    final cur = _t[AppState.lang] ?? _t["hi"]!;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(cur[0]),
         backgroundColor: const Color(0xFF15803D),
         foregroundColor: Colors.white,
-        actions: [
-          DropdownButton<String>(
-            value: _lang,
-            dropdownColor: const Color(0xFF15803D),
-            underline: const SizedBox(),
-            icon: const Icon(Icons.language, color: Colors.white),
-            items: const [
-              DropdownMenuItem(value: "hi", child: Text("हिंदी", style: TextStyle(color: Colors.white))),
-              DropdownMenuItem(value: "en", child: Text("English", style: TextStyle(color: Colors.white))),
-              DropdownMenuItem(value: "mr", child: Text("मराठी", style: TextStyle(color: Colors.white))),
-            ],
-            onChanged: (v) => setState(() => _lang = v!),
-          ),
-          const SizedBox(width: 10),
-        ],
+                  actions: [
+            PopupMenuButton<String>(
+              onSelected: (val) => setState(() => AppState.lang = val),
+              color: Colors.white,
+              padding: EdgeInsets.zero,
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: "en", child: Text("English (EN)", style: TextStyle(fontSize: 12))),
+                PopupMenuItem(value: "hi", child: Text("हिंदी (हिं)", style: TextStyle(fontSize: 12))),
+                PopupMenuItem(value: "mr", child: Text("मराठी (मर)", style: TextStyle(fontSize: 12))),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      AppState.lang == "en" ? "EN" : (AppState.lang == "mr" ? "मर" : "हिं"),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
+                    const Icon(Icons.arrow_drop_down, color: Colors.white, size: 16),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
@@ -5362,31 +5373,8 @@ Builder(
         title: Text(heading, style: const TextStyle(fontSize: 15)),
         backgroundColor: const Color(0xFF15803D),
         foregroundColor: Colors.white,
-        actions: [
-          PopupMenuButton<String>(
-            onSelected: (val) => setState(() => AppState.lang = val),
-            color: Colors.white,
-            padding: EdgeInsets.zero,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: "en", child: Text("English (EN)", style: TextStyle(fontSize: 12))),
-              PopupMenuItem(value: "hi", child: Text("हिंदी (हिं)", style: TextStyle(fontSize: 12))),
-              PopupMenuItem(value: "mr", child: Text("मराठी (मर)", style: TextStyle(fontSize: 12))),
-            ],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    AppState.lang == "en" ? "EN" : (AppState.lang == "mr" ? "मर" : "हिं"),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
-                  ),
-                  const Icon(Icons.arrow_drop_down, color: Colors.white, size: 16),
-                ],
-              ),
-            ),
-          ),
-  IconButton(
+                  actions: [
+            IconButton(
     icon: Badge(label: Text("${_cartItems.length}"), isLabelVisible: _cartItems.isNotEmpty, child: const Icon(Icons.shopping_cart)),
     onPressed: _showCheckout,
   ),
