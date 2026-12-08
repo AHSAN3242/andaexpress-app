@@ -81,6 +81,52 @@ static String lang = "hi";
   };
 }
 
+String tr(String hi) {
+  if (AppState.lang == "hi") return hi;
+  const Map<String, Map<String, String>> dict = {
+    "अंडा एक्सप्रेस (Anda Express)": {"en": "Anda Express", "mr": "अंडा एक्सप्रेस"},
+    "👤 माय प्रोफाइल": {"en": "👤 My Profile", "mr": "👤 माझे प्रोफाइल"},
+    "🧾 मेरे ऑर्डर": {"en": "🧾 My Orders", "mr": "🧾 माझे ऑर्डर"},
+    "📦 किसान के ऑर्डर": {"en": "📦 Farmer Orders", "mr": "📦 शेतकऱ्याचे ऑर्डर"},
+    "🛵 कम्यूटर डिलीवरी": {"en": "🛵 Commuter Delivery", "mr": "🛵 कम्यूटर डिलिव्हरी"},
+    "💰 ऐप वॉलेट": {"en": "💰 App Wallet", "mr": "💰 ॲप वॉलेट"},
+    "📜 आवर पॉलिसी": {"en": "📜 Our Policy", "mr": "📜 आमची पॉलिसी"},
+    "किसान डैशबोर्ड": {"en": "Farmer Dashboard", "mr": "शेतकरी डॅशबोर्ड"},
+    "कम्यूटर डिलीवरी": {"en": "Commuter Delivery", "mr": "कम्यूटर डिलिव्हरी"},
+    "होम": {"en": "Home", "mr": "होम"},
+    "मार्केटप्लेस": {"en": "Marketplace", "mr": "मार्केटप्लेस"},
+    "मेरा प्रोफ़ाइल": {"en": "My Profile", "mr": "माझे प्रोफाइल"},
+    "मेरे ऑर्डर": {"en": "My Orders", "mr": "माझे ऑर्डर"},
+    "ऐप वॉलेट": {"en": "App Wallet", "mr": "ॲप वॉलेट"},
+    "सख्त पॉलिसी": {"en": "Strict Policy", "mr": "कडक पॉलिसी"},
+    "ग्राहक": {"en": "Buyer", "mr": "ग्राहक"},
+    "किसान": {"en": "Farmer", "mr": "शेतकरी"},
+    "कम्यूटर": {"en": "Commuter", "mr": "कम्यूटर"},
+    "सभी": {"en": "All", "mr": "सर्व"},
+    "अंडे": {"en": "Eggs", "mr": "अंडी"},
+    "देसी चिकन": {"en": "Desi Chicken", "mr": "गावठी चिकन"},
+    "बॉयलर चिकन": {"en": "Broiler Chicken", "mr": "बॉयलर चिकन"},
+    "कड़कनाथ": {"en": "Kadaknath", "mr": "कडकनाथ"},
+    "खरीदें": {"en": "Buy Now", "mr": "खरेदी करा"},
+    "🔥 लेटेस्ट लाइव विज्ञापन (सीधे फार्म से)": {"en": "🔥 Latest Live Ads (Direct from Farm)", "mr": "🔥 नवीनतम थेट जाहिराती (थेट फार्मवरून)"},
+    "🔥 लेटेस्ट लाइव विज्ञापन (सीधे मार्केटप्लेस से)": {"en": "🔥 Latest Live Ads (Direct from Marketplace)", "mr": "🔥 नवीनतम थेट जाहिराती (मार्केटप्लेसमधून)"},
+    "सभी उपलब्ध उत्पाद (टैप कर सीधे खरीदें)": {"en": "All Available Products (Tap to Buy)", "mr": "सर्व उपलब्ध उत्पादने (खरेदीसाठी टॅप करा)"},
+    "लिस्टिंग": {"en": "Add Listing", "mr": "लिस्टिंग जोडा"},
+    "न्यू": {"en": "New", "mr": "नवीन"},
+    "ओल्ड": {"en": "Old", "mr": "जुने"},
+    "प्रोडक्ट": {"en": "Product", "mr": "प्रॉडक्ट"},
+    "ब्यूटी प्रोडक्ट": {"en": "Beauty Products", "mr": "ब्युटी प्रॉडक्ट"},
+    "क्लोथ्स": {"en": "Clothes", "mr": "कपडे"},
+    "फूड व डिशेज़": {"en": "Food & Dishes", "mr": "फूड व डिशेस"},
+    "फ्रूट्स": {"en": "Fruits", "mr": "फळे"},
+    "इलेक्ट्रॉनिक्स": {"en": "Electronics", "mr": "इलेक्ट्रॉनिक्स"},
+    "व्हीकल": {"en": "Vehicles", "mr": "वाहने"},
+    "फैशन व एक्सेसरीज़": {"en": "Fashion & Accessories", "mr": "फॅशन व ॲक्सेसरीज"},
+    "अदर": {"en": "Other", "mr": "इतर"},
+  };
+  return dict[hi]?[AppState.lang] ?? hi;
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const MaterialApp(
@@ -3742,12 +3788,99 @@ String _homeCatFilter = "सभी";
                               child: const Text("♻️ ओल्ड", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                             ),
                           ),
-                        ],
-                      ),
+                                      ),
+            ],
+          ),
+        ),
+        if (AppState.marketplaceItems.isNotEmpty) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                        child: Text(
+              tr("🔥 लेटेस्ट लाइव विज्ञापन (सीधे मार्केटप्लेस से)"),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20)),
+            ),
+          ),
+          SizedBox(
+            height: 122,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              itemCount: AppState.marketplaceItems.length > 8 ? 8 : AppState.marketplaceItems.length,
+              itemBuilder: (_, idx) {
+                final liveItem = AppState.marketplaceItems[idx];
+                return GestureDetector(
+                  onTap: () => openFullAdSheet(liveItem),
+                  child: Container(
+                    width: 245,
+                    margin: const EdgeInsets.only(right: 10),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFA5D6A7), width: 1.2),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 4)],
                     ),
-                    Expanded(
-                      child: filteredItems.isEmpty
-                          ? const Center(
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: SizedBox(
+                            width: 82,
+                            height: 96,
+                            child: buildAdImage(liveItem, height: 96),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8F5E9),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: const Text(
+                                  "LIVE विज्ञापन",
+                                  style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20)),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                (liveItem["title"] ?? "").toString(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "₹${liveItem['price'] ?? 0}",
+                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: Color(0xFFEF6C00)),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "📍 ${(liveItem['location'] ?? liveItem['category'] ?? '').toString()}",
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 10, color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+        Expanded(
+          child: filteredItems.isEmpty
+              ? const Center(
                               child: Text(
                                 "इस फ़िल्टर में अभी कोई विज्ञापन उपलब्ध नहीं है",
                                 style: TextStyle(color: Colors.grey, fontSize: 14),
@@ -4939,13 +5072,13 @@ Widget build(BuildContext context) {
     _bottomTabIdx = 8;
   }
 
-      String heading = "अंडा एक्सप्रेस (Anda Express)";
-    if (_bottomTabIdx == 2) heading = "👤 माय प्रोफाइल";
-    if (_bottomTabIdx == 3) heading = _selectedRoleMode == "seller" ? "📦 किसान के ऑर्डर" : (_selectedRoleMode == "commuter" ? "🛵 कम्यूटर डिलीवरी" : "🧾 मेरे ऑर्डर");
-    if (_bottomTabIdx == 4) heading = "💰 ऐप वॉलेट";
-    if (_bottomTabIdx == 5) heading = "📜 आवर पॉलिसी";
-    if (_bottomTabIdx == 7) heading = "किसान डैशबोर्ड";
-    if (_bottomTabIdx == 8) heading = "कम्यूटर डिलीवरी";
+          String heading = tr("अंडा एक्सप्रेस (Anda Express)");
+    if (_bottomTabIdx == 2) heading = tr("👤 माय प्रोफाइल");
+    if (_bottomTabIdx == 3) heading = _selectedRoleMode == "seller" ? tr("📦 किसान के ऑर्डर") : (_selectedRoleMode == "commuter" ? tr("🛵 कम्यूटर डिलीवरी") : tr("🧾 मेरे ऑर्डर"));
+    if (_bottomTabIdx == 4) heading = tr("💰 ऐप वॉलेट");
+    if (_bottomTabIdx == 5) heading = tr("📜 आवर पॉलिसी");
+    if (_bottomTabIdx == 7) heading = tr("किसान डैशबोर्ड");
+    if (_bottomTabIdx == 8) heading = tr("कम्यूटर डिलीवरी");
 
     Widget activeBody;
     if (_bottomTabIdx == 2) {
@@ -5277,13 +5410,13 @@ Builder(
             setState(() => _bottomTabIdx = idx);
           }
         },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: "होम"),
-          BottomNavigationBarItem(icon: Icon(Icons.store), label: "मार्केटप्लेस"),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: "मेरा प्रोफ़ाइल"),
-          BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: "मेरे ऑर्डर"),
-          BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet), label: "ऐप वॉलेट"),
-          BottomNavigationBarItem(icon: Icon(Icons.policy), label: "सख्त पॉलिसी"),
+                items: [
+          BottomNavigationBarItem(icon: const Icon(Icons.home), label: tr("होम")),
+          BottomNavigationBarItem(icon: const Icon(Icons.store), label: tr("मार्केटप्लेस")),
+          BottomNavigationBarItem(icon: const Icon(Icons.person), label: tr("मेरा प्रोफ़ाइल")),
+          BottomNavigationBarItem(icon: const Icon(Icons.receipt_long), label: tr("मेरे ऑर्डर")),
+          BottomNavigationBarItem(icon: const Icon(Icons.account_balance_wallet), label: tr("ऐप वॉलेट")),
+          BottomNavigationBarItem(icon: const Icon(Icons.policy), label: tr("सख्त पॉलिसी")),
         ],
         ),
       ),
