@@ -3788,10 +3788,10 @@ String _homeCatFilter = "सभी";
                               child: const Text("♻️ ओल्ड", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                             ),
                           ),
-                                      ),
             ],
           ),
-        if (AppState.marketplaceItems.isNotEmpty) ...[
+          ),
+                    if (AppState.marketplaceItems.isNotEmpty) ...[
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
