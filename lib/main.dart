@@ -383,7 +383,7 @@ class _AndaRootState extends State<AndaRoot> {
                           if (_phone.text.length < 10) return;
                           setState(() { _sent = true; _otp.text = "123456"; });
                         } else {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => DashScreen(role: _role, phone: _phone.text, lang: _lang)));
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => DashScreen(role: _role, phone: _phone.text, lang: AppState.lang)));
                         }
                       }
                     : null,
