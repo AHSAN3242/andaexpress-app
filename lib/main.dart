@@ -4939,22 +4939,22 @@ Widget build(BuildContext context) {
     _bottomTabIdx = 8;
   }
 
-  String heading = "अंडा एक्सप्रेस (Anda Express)";
-  if (_bottomTabIdx == 1) heading = "👤 माय प्रोफाइल";
-  if (_bottomTabIdx == 2) heading = _selectedRoleMode == "seller" ? "📦 किसान के ऑर्डर" : (_selectedRoleMode == "commuter" ? "🛵 कम्यूटर ट्रिप्स" : "📦 माय ऑर्डर");
-  if (_bottomTabIdx == 3) heading = "💰 ऐप वॉलेट";
-  if (_bottomTabIdx == 4) heading = "📜 आवर पॉलिसी";
-  if (_bottomTabIdx == 7) heading = "किसान डैशबोर्ड";
-  if (_bottomTabIdx == 8) heading = "कम्यूटर डिलीवरी";
+      String heading = "अंडा एक्सप्रेस (Anda Express)";
+    if (_bottomTabIdx == 2) heading = "👤 माय प्रोफाइल";
+    if (_bottomTabIdx == 3) heading = _selectedRoleMode == "seller" ? "📦 किसान के ऑर्डर" : (_selectedRoleMode == "commuter" ? "🛵 कम्यूटर डिलीवरी" : "🧾 मेरे ऑर्डर");
+    if (_bottomTabIdx == 4) heading = "💰 ऐप वॉलेट";
+    if (_bottomTabIdx == 5) heading = "📜 आवर पॉलिसी";
+    if (_bottomTabIdx == 7) heading = "किसान डैशबोर्ड";
+    if (_bottomTabIdx == 8) heading = "कम्यूटर डिलीवरी";
 
-  Widget activeBody;
-  if (_bottomTabIdx == 1) {
-    activeBody = _buildProfileTab();
-  } else if (_bottomTabIdx == 3) {
-    activeBody = _buildWalletTab();
-  } else if (_bottomTabIdx == 4) {
-    activeBody = _buildPolicyTab();
-    } else if (_bottomTabIdx == 2) {
+    Widget activeBody;
+    if (_bottomTabIdx == 2) {
+      activeBody = _buildProfileTab();
+    } else if (_bottomTabIdx == 4) {
+      activeBody = _buildWalletTab();
+    } else if (_bottomTabIdx == 5) {
+      activeBody = _buildPolicyTab();
+    } else if (_bottomTabIdx == 3) {
       if (_selectedRoleMode == "seller") {
         activeBody = _buildSeller();
       } else if (_selectedRoleMode == "commuter") {
@@ -5270,21 +5270,21 @@ Builder(
           selectedFontSize: 9.5,
           unselectedFontSize: 9.5,
           iconSize: 20,
-          onTap: (idx) {
-  if (idx == 5) {
-    _openMarketplacePage();
-  } else {
-    setState(() => _bottomTabIdx = idx);
-  }
-},
-items: const [
-  BottomNavigationBarItem(icon: Icon(Icons.home), label: "होम"),
-  BottomNavigationBarItem(icon: Icon(Icons.person), label: "माय प्रोफाइल"),
-  BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: "माय ऑर्डर"),
-  BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet), label: "ऐप वॉलेट"),
-  BottomNavigationBarItem(icon: Icon(Icons.policy), label: "आवर पॉलिसी"),
-  BottomNavigationBarItem(icon: Icon(Icons.store), label: "मार्केटप्लेस"),
-],
+                  onTap: (idx) {
+          if (idx == 1) {
+            _openMarketplacePage();
+          } else {
+            setState(() => _bottomTabIdx = idx);
+          }
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "होम"),
+          BottomNavigationBarItem(icon: Icon(Icons.store), label: "मार्केटप्लेस"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "मेरा प्रोफ़ाइल"),
+          BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: "मेरे ऑर्डर"),
+          BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet), label: "ऐप वॉलेट"),
+          BottomNavigationBarItem(icon: Icon(Icons.policy), label: "सख्त पॉलिसी"),
+        ],
         ),
       ),
     );
