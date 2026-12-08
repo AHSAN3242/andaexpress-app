@@ -2931,7 +2931,6 @@ String _homeCatFilter = "सभी";
                                     });
                                     _showCheckout();
                                   },
-                                  },
                                 ),
                               ),
                             ],
