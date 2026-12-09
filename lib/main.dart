@@ -6302,11 +6302,11 @@ Builder(
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text("सक्रिय खेप लिस्टिंग:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Text(tr("एक्टिव फार्म लिस्टिंग:"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF9F2089), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
               icon: const Icon(Icons.add_circle_outline, size: 18),
-              label: const Text("नई खेप जोड़ें", style: TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(tr("नया बैच जोड़ें"), style: const TextStyle(fontWeight: FontWeight.bold)),
               onPressed: _addBatchDialog,
             ),
           ],
@@ -6354,7 +6354,7 @@ Builder(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text("कम्यूटर एक्सप्रेस पार्टनर", style: TextStyle(color: Colors.white70)),
+              Text(tr("कम्यूटर एक्सप्रेस वॉलेट"), style: const TextStyle(color: Colors.white70)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -6368,7 +6368,7 @@ Builder(
           ),
         ),
         const SizedBox(height: 16),
-        const Text("उपलब्ध डिलीवरी कार्य:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        Text(tr("उपलब्ध डिलीवरी कार्य:"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         const SizedBox(height: 8),
         if (liveTrips.isEmpty)
           const Padding(
@@ -6432,10 +6432,10 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                     side: const BorderSide(color: Color(0xFF15803D), width: 1.5),
                   ),
                   icon: const Icon(Icons.notification_important, size: 18, color: Colors.black),
-                  label: const Text(
-                    "15 Min WhatsApp Alert भेजें",
-                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-                  ),
+                  label: Text(
+  tr("15 Min WhatsApp Alert भेजें"),
+  style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+),
                       onPressed: () {
   setState(() {
     ord['sent15MinAlert'] = true;
@@ -6463,9 +6463,9 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                               elevation: 2,
                             ),
                             child: Text(
-                              isInTransit ? "डिलीवरी पूर्ण करें" : "पिकअप कन्फ़र्म करें",
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                            ),
+  isInTransit ? tr("डिलीवरी पूर्ण करें") : tr("पिकअप कन्फर्म करें"),
+  style: const TextStyle(fontWeight: FontWeight.bold),
+),
                             onPressed: () {
                                                             if (!isInTransit) {
                                 final bool isMiniBulk = (ord['isMiniBulk'] == true) || 
