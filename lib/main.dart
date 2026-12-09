@@ -135,6 +135,21 @@ String tr(String hi) {
     "ब्राउन": {"en": "Brown", "mr": "ब्राउन"},
     "सफेद": {"en": "White", "mr": "पांढरे"},
     "बत्तख": {"en": "Duck", "mr": "बदक"},
+        "प्रोफ़ाइल सेव करें": {"en": "Save Profile", "mr": "प्रोफाईल सेव्ह करा"},
+    "प्रोफ़ाइल एडिट करें (Edit Profile)": {"en": "Edit Profile", "mr": "प्रोफाईल एडिट करा"},
+    "आपके अभी कोई ऑर्डर नहीं हैं": {"en": "You have no orders yet", "mr": "तुमची अद्याप कोणतीही ऑर्डर नाही"},
+    "किसान / सेलर": {"en": "Farmer / Seller", "mr": "शेतकरी / विक्रेता"},
+    "1. व्यक्तिगत व लोकेशन विवरण": {"en": "1. Personal & Location Details", "mr": "1. वैयक्तिक व लोकेशन तपशील"},
+    "2. रिफंड व वॉलेट निकासी (UPI / बैंक)": {"en": "2. Refund & Wallet Withdrawal (UPI / Bank)", "mr": "2. परतावा व वॉलेट पैसे काढणे (UPI / बँक)"},
+    "2. पेमेंट प्राप्ति, बैंक व सुरक्षित QR स्कैनर": {"en": "2. Payment Receipt, Bank & Secure QR Scanner", "mr": "2. पेमेंट प्राप्ती, बँक व सुरक्षित QR स्कॅनर"},
+    "एक्टिव फार्म लिस्टिंग:": {"en": "Active Farm Listings:", "mr": "सक्रिय फार्म लिस्टिंग:"},
+    "नया बैच जोड़ें": {"en": "Add New Batch", "mr": "नवीन बॅच जोडा"},
+    "कम्यूटर एक्सप्रेस वॉलेट": {"en": "Commuter Express Wallet", "mr": "कम्यूटर एक्सप्रेस वॉलेट"},
+    "उपलब्ध डिलीवरी कार्य:": {"en": "Available Delivery Tasks:", "mr": "उपलब्ध डिलिव्हरी कामे:"},
+    "15 Min WhatsApp Alert भेजें": {"en": "Send 15 Min WhatsApp Alert", "mr": "15 मिनिटे WhatsApp अलर्ट पाठवा"},
+    "डिलीवरी पूर्ण करें": {"en": "Complete Delivery", "mr": "डिलिव्हरी पूर्ण करा"},
+    "पिकअप कन्फर्म करें": {"en": "Confirm Pickup", "mr": "पिकअप कन्फर्म करा"},
+    "अंडे, देसी चिकन, कड़कनाथ, बर्ड्स खोजें...": {"en": "Search eggs, desi chicken, kadaknath, birds...", "mr": "अंडी, गावरान चिकन, कडकनाथ, पक्षी शोधा..."},
     };
   return dict[hi]?[AppState.lang] ?? hi;
 }
@@ -155,7 +170,7 @@ class AndaRoot extends StatefulWidget {
 }
 
 class _AndaRootState extends State<AndaRoot> {
-  String _role = "buyer";
+  String _role = "";
   final _phone = TextEditingController(), _otp = TextEditingController();
   bool _sent = false;
   bool _agreeAllRules = false;
@@ -385,11 +400,11 @@ class _AndaRootState extends State<AndaRoot> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _agreeAllRules ? const Color(0xFF9F2089) : Colors.grey.shade400,
+                  backgroundColor: (_role.isNotEmpty && _agreeAllRules) ? const Color(0xFF0F766E) : Colors.grey.shade400,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                onPressed: _agreeAllRules
+                onPressed: (_role.isNotEmpty && _agreeAllRules)
                     ? () {
                         if (!_sent) {
                           if (_phone.text.length < 10) return;
@@ -4089,7 +4104,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                     children: [
                       Icon(Icons.shopping_bag, size: 15, color: Color(0xFF1E3A8A)),
                       SizedBox(width: 4),
-                      Flexible(child: Text("ग्राहक", overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.black87))),
+                      Flexible(child: Text(tr("ग्राहक"), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold))),
                     ],
                   ),
                 ),
@@ -4114,7 +4129,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                     children: [
                       Icon(Icons.agriculture, size: 15, color: Color(0xFFB45309)),
                       SizedBox(width: 4),
-                      Flexible(child: Text("किसान", overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.black87))),
+                      Flexible(child: Text(tr("किसान"), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold))),
                     ],
                   ),
                 ),
@@ -4139,7 +4154,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                     children: [
                       Icon(Icons.delivery_dining, size: 15, color: Color(0xFF6B21A8)),
                       SizedBox(width: 4),
-                      Flexible(child: Text("कम्यूटर", overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.black87))),
+                      Flexible(child: Text(tr("कम्यूटर"), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold))),
                     ],
                   ),
                 ),
@@ -4158,9 +4173,9 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
           ),
           child: TextField(
             onChanged: (v) => setState(() => _homeSearchQuery = v),
-            decoration: const InputDecoration(
-              hintText: "अंडे, देसी चिकन, कड़कनाथ, बर्ड्स खोजें...",
-              hintStyle: TextStyle(fontSize: 11.5, color: Colors.grey),
+            decoration: InputDecoration(
+  hintText: tr("अंडे, देसी चिकन, कड़कनाथ, बर्ड्स खोजें..."),
+  hintStyle: const TextStyle(fontSize: 11.5, color: Colors.grey),
               prefixIcon: Icon(Icons.search, size: 18, color: Color(0xFF15803D)),
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(vertical: 9),
@@ -4196,7 +4211,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                         child: Icon(Icons.apps, size: 18, color: _homeCatFilter == "सभी" ? Colors.white : const Color(0xFF15803D)),
                       ),
                       const SizedBox(height: 3),
-                      Text("सभी", maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: _homeCatFilter == "सभी" ? FontWeight.bold : FontWeight.w500)),
+                      Text(tr("सभी"), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: _homeCatFilter == "सभी" ? FontWeight.bold : FontWeight.normal)),
                     ],
                   ),
                 ),
@@ -4231,7 +4246,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: isSel ? FontWeight.bold : FontWeight.w500)),
+                        Text(tr(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: isSel ? FontWeight.bold : FontWeight.normal)),
                       ],
                     ),
                   ),
@@ -4258,7 +4273,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: isSubSel ? const Color(0xFFF59E0B) : Colors.grey.shade300),
                     ),
-                    child: Text(sub, style: TextStyle(fontSize: 10.5, fontWeight: isSubSel ? FontWeight.bold : FontWeight.w500)),
+                    child: Text(tr(sub), style: TextStyle(fontSize: 10.5, fontWeight: isSubSel ? FontWeight.bold : FontWeight.normal, color: isSubSel ? const Color(0xFF15803D) : Colors.black87)),
                   ),
                 );
               }).toList(),
@@ -4268,7 +4283,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
         const SizedBox(height: 8),
       ],
         if (liveAds.isNotEmpty) ...[
-          const Text("🔥 लेटेस्ट लाइव विज्ञापन (सीधे फार्म से)", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF14532D))),
+          Text("🔥 ${tr("लेटेस्ट लाइव विज्ञापन (सीधे फार्म से)")}", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
           const SizedBox(height: 8),
           SizedBox(
   height: 148,
@@ -4331,7 +4346,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                       
           const SizedBox(height: 14),
         ],
-        const Text("🛒 सभी उपलब्ध उत्पाद (टैप कर सीधे खरीदें)", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
+        Text("🛒 ${tr("सभी उपलब्ध उत्पाद (टैप कर सीधे खरीदें)")}", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
         const SizedBox(height: 8),
         GridView.builder(
           shrinkWrap: true,
@@ -4377,7 +4392,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF9F2089), foregroundColor: Colors.white, padding: EdgeInsets.zero),
                         onPressed: () => _addToCartWithQty(item),
-                        child: const Text("खरीदें", style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        child: Text(tr("खरीदें"), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],
@@ -4403,7 +4418,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("💰 ऐप वॉलेट रिफंड बैलेंस", style: TextStyle(color: Colors.white70, fontSize: 13)),
+              Text("💰 ${tr("ऐप वॉलेट")}", style: const TextStyle(color: Colors.white70, fontSize: 13)),
               const SizedBox(height: 6),
               Text("₹${AppState.buyerWallet.toStringAsFixed(2)}", style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
@@ -4419,7 +4434,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: const [
-        Text("📜 अंडा एक्सप्रेस — आवर पॉलिसी व नियम", style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+        Text("🛡️ ${tr("आवर पॉलिसी")}", style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
         SizedBox(height: 12),
         Card(child: ListTile(leading: Icon(Icons.verified_user, color: Color(0xFF15803D)), title: Text("100% Cash-Free UPI सुरक्षा"), subtitle: Text("डिलीवरी के समय माल देखने के बाद सीधे किसान के बैंक QR पर UPI भुगतान करें।"))),
         Card(child: ListTile(leading: Icon(Icons.groups, color: Color(0xFF15803D)), title: Text("शेयरिंग ऑटो भाड़ा बचत नीति"), subtitle: Text("एक ही वाहन में 2 या अधिक ऑर्डर जुड़ने पर 1-तरफ़ा व शेयरिंग बचत स्वतः ग्राहक वॉलेट में रिफंड होती है।"))),
@@ -4516,11 +4531,11 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
             // 1. Top 3 Role Switch Buttons
             Row(
               children: [
-                roleSwitchBtn("buyer", "ग्राहक", Icons.shopping_bag_outlined),
-                const SizedBox(width: 6),
-                roleSwitchBtn("seller", "किसान / सेलर", Icons.storefront),
-                const SizedBox(width: 6),
-                roleSwitchBtn("commuter", "कम्यूटर", Icons.delivery_dining),
+                roleSwitchBtn("buyer", tr("ग्राहक"), Icons.shopping_bag_outlined),
+const SizedBox(width: 6),
+roleSwitchBtn("seller", tr("किसान / सेलर"), Icons.storefront),
+const SizedBox(width: 6),
+roleSwitchBtn("commuter", tr("कम्यूटर"), Icons.delivery_dining),
               ],
             ),
 
@@ -4711,20 +4726,20 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text("1. व्यक्तिगत व लोकेशन विवरण",
+                            const Text(tr("1. व्यक्तिगत व लोकेशन विवरण",
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D))),
                             const SizedBox(height: 10),
                             TextField(
                               controller: nameCtl,
                               enabled: isEditing,
-                              decoration: const InputDecoration(labelText: "पूरा नाम (बैंक खाते के अनुसार) *", border: OutlineInputBorder(), isDense: true),
+                              decoration: const InputDecoration(labelText: "Full Name (As per Bank Account) *", border: OutlineInputBorder(), isDense: true),
                             ),
                             if (profileRole == "seller") ...[
                               const SizedBox(height: 8),
                               TextField(
                                 controller: shopCtl,
                                 enabled: isEditing,
-                                decoration: const InputDecoration(labelText: "फ़ार्म / दुकान / किचन का नाम *", border: OutlineInputBorder(), isDense: true),
+                                decoration: const InputDecoration(labelText: "Farm / Shop / Seller Name *", border: OutlineInputBorder(), isDense: true),
                               ),
                             ],
                             const SizedBox(height: 8),
@@ -4732,13 +4747,13 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                               controller: emailCtl,
                               enabled: isEditing,
                               keyboardType: TextInputType.emailAddress,
-                              decoration: const InputDecoration(labelText: "ईमेल ID (रसीद व अलर्ट के लिए)", border: OutlineInputBorder(), isDense: true),
+                              decoration: const InputDecoration(labelText: "Email ID (For Receipts & Alerts)", border: OutlineInputBorder(), isDense: true),
                             ),
                             const SizedBox(height: 8),
                             DropdownButtonFormField<String>(
                               value: selArea,
                               isExpanded: true,
-                              decoration: const InputDecoration(labelText: "क्षेत्र का प्रकार", border: OutlineInputBorder(), isDense: true),
+                              decoration: const InputDecoration(labelText: "Area Type", border: OutlineInputBorder(), isDense: true),
                               items: const [
                                 DropdownMenuItem(value: "गाँव (Village)", child: Text("गाँव (Village)", overflow: TextOverflow.ellipsis)),
                                 DropdownMenuItem(value: "शहर (City)", child: Text("शहर (City)", overflow: TextOverflow.ellipsis)),
@@ -4753,7 +4768,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                   child: TextField(
                                     controller: cityCtl,
                                     enabled: isEditing,
-                                    decoration: const InputDecoration(labelText: "नज़दीक का मुख्य शहर / तहसील *", border: OutlineInputBorder(), isDense: true),
+                                    decoration: const InputDecoration(labelText: "Nearest City / Taluka *", border: OutlineInputBorder(), isDense: true),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -4763,7 +4778,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                     enabled: isEditing,
                                     keyboardType: TextInputType.number,
                                     maxLength: 6,
-                                    decoration: const InputDecoration(labelText: "पिनकोड खुद का*", counterText: "", border: OutlineInputBorder(), isDense: true),
+                                    decoration: const InputDecoration(labelText: "Pincode (6-digit) *", counterText: "", border: OutlineInputBorder(), isDense: true),
                                   ),
                                 ),
                               ],
@@ -4774,8 +4789,8 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                               enabled: isEditing,
                               decoration: InputDecoration(
                                 labelText: profileRole == "buyer"
-                                    ? "डिलीवरी पता / नज़दीकी बस स्टॉप *"
-                                    : "नज़दीकी बस स्टॉप / मुख्य पिकअप पॉइंट *",
+    ? "Delivery Address / Nearest Bus Stop *"
+    : "Nearest Bus Stand / Main Pickup Point *",
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
@@ -4788,7 +4803,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                 keyboardType: TextInputType.number,
                                 maxLength: 4,
                                 decoration: const InputDecoration(
-                                  labelText: "सरकारी ID सत्यापन - अंतिम 4 अंक (वैकल्पिक)",
+                                  labelText: "Govt ID Verification - Last 4 Digits (Optional)",
                                   counterText: "",
                                   border: OutlineInputBorder(),
                                   isDense: true,
@@ -4878,7 +4893,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                 enabled: isEditing,
                                 textCapitalization: TextCapitalization.characters,
                                 decoration: const InputDecoration(
-                                  labelText: "वाहन नंबर / लाइसेंस नंबर (यदि लागू हो)",
+                                  labelText: "Vehicle Number / License Number (If applicable)",
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -4888,7 +4903,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                 controller: routeCtl,
                                 enabled: isEditing,
                                 decoration: const InputDecoration(
-                                  labelText: "दैनिक आवाजाही रूट (उदा. गाँव A ➔ शहर B)",
+                                  labelText: "Daily Travel Route (e.g., Village A -> City B)",
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -4919,11 +4934,11 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              profileRole == "buyer"
-                                  ? "2. रिफंड व वॉलेट निकासी (UPI / बैंक)"
-                                  : "3. पेमेंट प्राप्ति, बैंक व सुरक्षित QR स्कैनर",
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D)),
-                            ),
+  profileRole == "buyer"
+      ? tr("2. रिफंड व वॉलेट निकासी (UPI / बैंक)")
+      : tr("2. पेमेंट प्राप्ति, बैंक व सुरक्षित QR स्कैनर"),
+  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D)),
+),
                             const SizedBox(height: 4),
                             const Text("🛡️ सुरक्षा: UPI ID डालने पर ऐप स्वयं सत्यापित QR स्कैनर बनाएगा।",
                                 style: TextStyle(fontSize: 11, color: Colors.black54)),
@@ -4933,7 +4948,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                               enabled: isEditing,
                               onChanged: (_) => setPState(() {}),
                               decoration: const InputDecoration(
-                                labelText: "आपकी UPI ID (उदा. 9876543210@upi) *",
+                                labelText: "Your UPI ID (e.g., 9876543210@upi) *",
                                 border: OutlineInputBorder(),
                                 isDense: true,
                               ),
@@ -4942,7 +4957,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                             TextField(
                               controller: bankHolderCtl,
                               enabled: isEditing,
-                              decoration: const InputDecoration(labelText: "बैंक खाताधारक का नाम", border: OutlineInputBorder(), isDense: true),
+                              decoration: const InputDecoration(labelText: "Bank Account Holder Name", border: OutlineInputBorder()),
                             ),
                             const SizedBox(height: 8),
                             Row(
@@ -4953,7 +4968,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                                     controller: bankAccCtl,
                                     enabled: isEditing,
                                     keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(labelText: "बैंक अकाउंट नंबर", border: OutlineInputBorder(), isDense: true),
+                                    decoration: const InputDecoration(labelText: "Bank Account Number", border: OutlineInputBorder()),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -5011,7 +5026,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.verified_user),
-                      label: const Text("प्रोफ़ाइल सेव करें", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      label: Text(tr("प्रोफ़ाइल सेव करें"), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                       onPressed: () {
                         final u = upiCtl.text.trim().toLowerCase();
                         if (u.contains("andaexpress") || u.contains("admin")) {
@@ -5065,7 +5080,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.edit),
-                      label: const Text("प्रोफ़ाइल एडिट करें (Edit Profile)",
+                      label: Text(tr("प्रोफ़ाइल एडिट करें (Edit Profile)"),
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                       onPressed: () {
                         setPState(() {
@@ -5116,7 +5131,7 @@ Widget build(BuildContext context) {
       } else {
         final myOrders = AppState.orders.toList();
         activeBody = myOrders.isEmpty
-            ? const Center(child: Text("आपके अभी कोई ऑर्डर नहीं हैं", style: TextStyle(color: Colors.grey, fontSize: 15)))
+            ? Center(child: Text(tr("आपके अभी कोई ऑर्डर नहीं हैं"), style: const TextStyle(color: Colors.grey, fontSize: 15)))
             : ListView.builder(
                 padding: const EdgeInsets.all(14),
                 itemCount: myOrders.length,
