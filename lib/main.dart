@@ -3717,27 +3717,26 @@ String _homeCatFilter = "सभी";
                         height: 36,
                         child: ListView(
                           scrollDirection: Axis.horizontal,
-                          children: mpCategories.map((c) {
-                            final bool sel = mpCat == c;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 7),
-                              child: ChoiceChip(
-                                                  label: Text(
-                    tr(c),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: sel ? Colors.white : Colors.black87,
+                                          children: mpCategories.map((c) {
+                  final bool sel = mpCat == c;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 7),
+                    child: ChoiceChip(
+                      label: Text(
+                        tr(c),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: sel ? Colors.white : Colors.black87,
+                        ),
+                      ),
+                      selected: sel,
+                      selectedColor: const Color(0xFF1B5E20),
+                      backgroundColor: const Color(0xFFF1F8E9),
+                      onSelected: (_) => setState(() => mpCat = c),
                     ),
-                  ),
-                                ),
-                                selected: sel,
-                                selectedColor: const Color(0xFF15803D),
-                                backgroundColor: const Color(0xFFF1F5F9),
-                                onSelected: (_) => setMpState(() => mpCat = c),
-                              ),
-                            );
-                          }).toList(),
+                  );
+                }).toList(),
                         ),
                       ),
                     ),
