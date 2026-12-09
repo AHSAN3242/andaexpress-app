@@ -131,7 +131,6 @@ String tr(String hi) {
     "रद्द करें": {"en": "Cancel", "mr": "रद्द करा"},
     "कन्फर्म करें": {"en": "Confirm", "mr": "कन्फर्म करा"},
     "देशी": {"en": "Desi", "mr": "गावरान"},
-    "कड़कनाथ": {"en": "Kadaknath", "mr": "कडकनाथ"},
     "डबल": {"en": "Double", "mr": "डबल"},
     "ब्राउन": {"en": "Brown", "mr": "ब्राउन"},
     "सफेद": {"en": "White", "mr": "पांढरे"},
@@ -5960,10 +5959,9 @@ Builder(
       ? tr("खत्म हुआ")
       : tr("खरीदें"),
   style: const TextStyle(fontSize: 11),
-),
                             ),
                           ),
-                              
+                           
                             ],
                           ),
                         ),
@@ -6075,7 +6073,7 @@ Builder(
                                   builder: (context, setDState) {
                                     return AlertDialog(
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                      title: const Row(
+                                      title: Row(
                                         children: [
                                           Icon(Icons.local_shipping, color: Color(0xFF15803D)),
                                           SizedBox(width: 8),
