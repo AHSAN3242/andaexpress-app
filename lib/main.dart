@@ -123,7 +123,9 @@ String tr(String hi) {
     "व्हीकल": {"en": "Vehicles", "mr": "वाहने"},
     "फैशन व एक्सेसरीज़": {"en": "Fashion & Accessories", "mr": "फॅशन व ॲक्सेसरीज"},
     "अदर": {"en": "Other", "mr": "इतर"},
-  };
+      "मार्केटप्लेस में नया या पुराना सामान खोजें...": {"en": "Search new or old items in marketplace...", "mr": "मार्केटप्लेसमध्ये नवीन किंवा जुने सामान शोधा..."},
+    "विज्ञापन लाइव करें": {"en": "Publish Ad Live", "mr": "जाहिरात लाईव्ह करा"},
+    };
   return dict[hi]?[AppState.lang] ?? hi;
 }
 
@@ -3474,10 +3476,9 @@ String _homeCatFilter = "सभी";
                                 TextField(
                                   controller: expiryCtl,
                                   decoration: InputDecoration(
-                                    labelText: selCat.contains("इलेक्ट्रॉनिक्स")
-                                        ? "वारंटी / निर्माण वर्ष / वैधता *"
-                                        : "एक्सपायरी डेट / ताज़गी अवधि *",
-                                    border: const OutlineInputBorder(),
+                                                        labelText: selCat.contains("इलेक्ट्रॉनिक्स")
+                        ? "Warranty / Manufacturing Date *"
+                        : "Expiry Date / Shelf Life *",
                                     isDense: true,
                                   ),
                                 ),
@@ -3486,18 +3487,18 @@ String _homeCatFilter = "सभी";
                               const SizedBox(height: 8),
                               TextField(
                                 controller: shopNameCtl,
-                                decoration: const InputDecoration(
-                                  labelText: "दुकान / फ़र्म / विक्रेता का नाम *",
-                                  border: OutlineInputBorder(),
+                                                  decoration: const InputDecoration(
+                    labelText: "Shop / Farm / Seller Name *",
+                    border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               TextField(
                                 controller: locCtl,
-                                decoration: const InputDecoration(
-                                  labelText: "दुकान का पूरा पता / लैंडमार्क / शहर-गाँव *",
-                                  border: OutlineInputBorder(),
+                                                  decoration: const InputDecoration(
+                    labelText: "Full Shop Address / Landmark / Bus-Stop *",
+                    border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
                               ),
@@ -3508,9 +3509,9 @@ String _homeCatFilter = "सभी";
                                     child: TextField(
                                       controller: priceCtl,
                                       keyboardType: TextInputType.number,
-                                      decoration: const InputDecoration(
-                                        labelText: "बिक्री कीमत (₹) *",
-                                        border: OutlineInputBorder(),
+                                     decoration: const InputDecoration(
+                        labelText: "Selling Price (₹) *",
+                        border: OutlineInputBorder(),
                                         isDense: true,
                                       ),
                                     ),
@@ -3520,9 +3521,9 @@ String _homeCatFilter = "सभी";
                                     child: TextField(
                                       controller: mrpCtl,
                                       keyboardType: TextInputType.number,
-                                      decoration: const InputDecoration(
-                                        labelText: "असली MRP (वैकल्पिक)",
-                                        border: OutlineInputBorder(),
+                                                            decoration: const InputDecoration(
+                        labelText: "MRP (Optional)",
+                        border: OutlineInputBorder(),
                                         isDense: true,
                                       ),
                                     ),
@@ -3533,9 +3534,9 @@ String _homeCatFilter = "सभी";
                               TextField(
                                 controller: descCtl,
                                 maxLines: 2,
-                                decoration: const InputDecoration(
-                                  labelText: "संक्षिप्त विवरण (कंडीशन / रंग / मात्रा)",
-                                  border: OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                    labelText: "Short Description (Quality / Color / Specs)",
+                    border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
                               ),
@@ -3659,7 +3660,7 @@ String _homeCatFilter = "सभी";
                                       ),
                                     );
                                   },
-                                  child: const Text("विज्ञापन लाइव करें", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                                  child: Text(tr("विज्ञापन लाइव करें"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                                 ),
                               ),
                             ],
@@ -3686,9 +3687,9 @@ String _homeCatFilter = "सभी";
                     ),
                     child: TextField(
                       onChanged: (v) => setMpState(() => mpSearch = v),
-                      decoration: const InputDecoration(
-                        hintText: "मार्केटप्लेस में नया या पुराना सामान खोजें...",
-                        hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
+                                    decoration: InputDecoration(
+                hintText: tr("मार्केटप्लेस में नया या पुराना सामान खोजें..."),
+                hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
                         prefixIcon: Icon(Icons.search, size: 19, color: Color(0xFF15803D)),
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(vertical: 9),
@@ -3721,13 +3722,14 @@ String _homeCatFilter = "सभी";
                             return Padding(
                               padding: const EdgeInsets.only(right: 7),
                               child: ChoiceChip(
-                                label: Text(
-                                  c,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: sel ? Colors.white : Colors.black87,
-                                  ),
+                                                  label: Text(
+                    tr(c),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: sel ? Colors.white : Colors.black87,
+                    ),
+                  ),
                                 ),
                                 selected: sel,
                                 selectedColor: const Color(0xFF15803D),
@@ -3757,7 +3759,7 @@ String _homeCatFilter = "सभी";
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                               icon: const Icon(Icons.add_circle_outline, size: 17),
-                              label: const Text("लिस्टिंग", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                              label: Text(tr("लिस्टिंग"), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                               onPressed: openAddListingSheet,
                             ),
                           ),
@@ -3777,7 +3779,7 @@ String _homeCatFilter = "सभी";
                                   mpCondition = (mpCondition == "NEW") ? "ALL" : "NEW";
                                 });
                               },
-                              child: const Text("✨ न्यू", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                              child: Text("✨ ${tr("न्यू")}", style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -3796,7 +3798,7 @@ String _homeCatFilter = "सभी";
                                   mpCondition = (mpCondition == "OLD") ? "ALL" : "OLD";
                                 });
                               },
-                              child: const Text("♻️ ओल्ड", style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                              child: Text("♻️ ${tr("ओल्ड")}", style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                             ),
                           ),
             ],
