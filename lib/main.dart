@@ -125,6 +125,17 @@ String tr(String hi) {
     "अदर": {"en": "Other", "mr": "इतर"},
       "मार्केटप्लेस में नया या पुराना सामान खोजें...": {"en": "Search new or old items in marketplace...", "mr": "मार्केटप्लेसमध्ये नवीन किंवा जुने सामान शोधा..."},
     "विज्ञापन लाइव करें": {"en": "Publish Ad Live", "mr": "जाहिरात लाईव्ह करा"},
+       "खत्म हुआ": {"en": "Out of Stock", "mr": "संपले आहे"},
+    "माल पैक हो गया (ऐप व ऑटो का समय बचाएं)": {"en": "Order Packed (Save App & Auto Time)", "mr": "माल पॅक झाला आहे (ॲप व ऑटोचा वेळ वाचवा)"},
+    "डिलीवरी का माध्यम चुनें": {"en": "Select Delivery Mode", "mr": "डिलिव्हरीचे माध्यम निवडा"},
+    "रद्द करें": {"en": "Cancel", "mr": "रद्द करा"},
+    "कन्फर्म करें": {"en": "Confirm", "mr": "कन्फर्म करा"},
+    "देशी": {"en": "Desi", "mr": "गावरान"},
+    "कड़कनाथ": {"en": "Kadaknath", "mr": "कडकनाथ"},
+    "डबल": {"en": "Double", "mr": "डबल"},
+    "ब्राउन": {"en": "Brown", "mr": "ब्राउन"},
+    "सफेद": {"en": "White", "mr": "पांढरे"},
+    "बत्तख": {"en": "Duck", "mr": "बदक"},
     };
   return dict[hi]?[AppState.lang] ?? hi;
 }
@@ -5799,7 +5810,7 @@ Builder(
                           child: Center(child: getItemIcon(cat["name"] == "कड़कनाथ" ? "कड़कनाथ ब्लैक लाइव" : (cat["name"] as String), size: 22)),
                         ),
                         const SizedBox(height: 4),
-                        Text(cat["name"] as String, style: TextStyle(fontSize: 12, fontWeight: isSel ? FontWeight.bold : FontWeight.w500, color: isSel ? const Color(0xFF15803D) : Colors.black87)),
+                        Text(tr(cat["name"] as String), style: TextStyle(fontSize: 12, fontWeight: isSel ? FontWeight.bold : FontWeight.normal, color: isSel ? const Color(0xFF15803D) : Colors.black87)),
                       ],
                     ),
                   ),
@@ -5825,7 +5836,7 @@ Builder(
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(color: isSubSel ? const Color(0xFFFEF3C7) : Colors.grey.shade100, borderRadius: BorderRadius.circular(20), border: Border.all(color: isSubSel ? const Color(0xFFF59E0B) : Colors.transparent)),
-                    child: Center(child: Text(sub, style: TextStyle(fontSize: 12, fontWeight: isSubSel ? FontWeight.bold : FontWeight.normal, color: isSubSel ? const Color(0xFFB45309) : Colors.black87))),
+                    child: Center(child: Text(tr(sub), style: TextStyle(fontSize: 12, fontWeight: isSubSel ? FontWeight.bold : FontWeight.normal, color: isSubSel ? const Color(0xFF15803D) : Colors.black87))),
                   ),
                 );
               },
@@ -5945,10 +5956,11 @@ Builder(
                               
                             },
                             child: Text(
-                              (item['availableQty'] ?? item['qty'] ?? (isEgg ? 50 : 100)) <= 0
-                                  ? "सोल्ड आउट"
-                                  : "खरीदें",
-                              style: const TextStyle(fontSize: 11),
+  ((item['availableQty'] ?? item['qty'] ?? (isEgg ? 50 : 100)) <= 0)
+      ? tr("खत्म हुआ")
+      : tr("खरीदें"),
+  style: const TextStyle(fontSize: 11),
+),
                             ),
                           ),
                               
@@ -6033,7 +6045,7 @@ Builder(
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white),
                           icon: const Icon(Icons.inventory_2, size: 18),
-                          label: const Text("माल पैक हो गया (टैग व कांटे का वजन सत्यापित)"),
+                          label: Text(tr("माल पैक हो गया (ऐप व ऑटो का समय बचाएं)"), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
                                                    onPressed: () {
                             final bool isFarmPickup = (ord["mode"] == "pickup" ||
                                 (ord["dropAddress"] ?? "").toString().contains("फार्म पिकअप"));
@@ -6067,7 +6079,7 @@ Builder(
                                         children: [
                                           Icon(Icons.local_shipping, color: Color(0xFF15803D)),
                                           SizedBox(width: 8),
-                                          Text("डिलीवरी का माध्यम चुनें", style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                                          Text(tr("डिलीवरी का माध्यम चुनें"), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                                         ],
                                       ),
                                       content: Column(
@@ -6101,7 +6113,7 @@ Builder(
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(dCtx),
-                                          child: const Text("रद्द करें", style: TextStyle(color: Colors.grey)),
+                                          child: Text(tr("रद्द करें"), style: const TextStyle(color: Colors.grey)),
                                         ),
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D)),
@@ -6121,7 +6133,7 @@ Builder(
                                               ),
                                             );
                                           },
-                                          child: const Text("कन्फर्म करें", style: TextStyle(color: Colors.white)),
+                                          child: Text(tr("कन्फर्म करें"), style: const TextStyle(color: Colors.white)),
                                         ),
                                       ],
                                     );
