@@ -150,6 +150,11 @@ String tr(String hi) {
     "डिलीवरी पूर्ण करें": {"en": "Complete Delivery", "mr": "डिलिव्हरी पूर्ण करा"},
     "पिकअप कन्फर्म करें": {"en": "Confirm Pickup", "mr": "पिकअप कन्फर्म करा"},
     "अंडे, देसी चिकन, कड़कनाथ, बर्ड्स खोजें...": {"en": "Search eggs, desi chicken, kadaknath, birds...", "mr": "अंडी, गावरान चिकन, कडकनाथ, पक्षी शोधा..."},
+        "शुद्ध देसी अंडे (तारीख मुद्रित)": {"en": "Pure Desi Eggs (Date Stamped)", "mr": "शुद्ध गावरान अंडी (तारीख छापलेली)"},
+    "कड़कनाथ ओरिजिनल अंडे (तारीख मुद्रित)": {"en": "Original Kadaknath Eggs (Date Stamped)", "mr": "अस्सल कडकनाथ अंडी (तारीख छापलेली)"},
+    "वनराजा / ग्रामप्रिया": {"en": "Vanaraja / Gramapriya", "mr": "वनराजा / ग्रामप्रिया"},
+    "ताज़ा हापुस आम (1 किलो बॉक्स)": {"en": "Fresh Alphonso Mangoes (1 Kg Box)", "mr": "ताजा हापूस आंबा (1 किलो बॉक्स)"},
+    "चिकन शोरमा रोल (स्पेशल पैक)": {"en": "Chicken Shawarma Roll (Special Pack)", "mr": "चिकन शॉर्मा रोल (स्पेशल पॅक)"},
     };
   return dict[hi]?[AppState.lang] ?? hi;
 }
@@ -400,7 +405,7 @@ class _AndaRootState extends State<AndaRoot> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: (_role.isNotEmpty && _agreeAllRules) ? const Color(0xFF0F766E) : Colors.grey.shade400,
+                  backgroundColor: (_role.isNotEmpty && _agreeAllRules) ? const Color(0xFF15803D) : Colors.grey.shade400,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -3748,8 +3753,8 @@ String _homeCatFilter = "सभी";
                     padding: const EdgeInsets.only(right: 7),
                     child: ChoiceChip(
                       label: Text(
-                        tr(c),
-                        style: TextStyle(
+  c,
+  style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
                           color: sel ? Colors.white : Colors.black87,
@@ -3758,7 +3763,7 @@ String _homeCatFilter = "सभी";
                       selected: sel,
                       selectedColor: const Color(0xFF1B5E20),
                       backgroundColor: const Color(0xFFF1F8E9),
-                      onSelected: (_) => setState(() => mpCat = c),
+                      onSelected: (_) => setMpState(() => mpCat = c),
                     ),
                   );
                 }).toList(),
@@ -4329,7 +4334,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                       child: const Text("LIVE विज्ञापन", style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
                     ),
                     const SizedBox(height: 4),
-                    Text(ad["item"].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    Text(tr(ad["item"].toString()), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                     const SizedBox(height: 3),
                     Text("₹${price.toStringAsFixed(0)} / ${isEgg ? 'Crate' : 'Bird'}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFFB45309))),
                     Text("स्टॉक: $stock ${isEgg ? 'Crate' : 'Bird'}", style: const TextStyle(fontSize: 10.5, color: Color(0xFF15803D), fontWeight: FontWeight.w600)),
@@ -4381,7 +4386,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                       child: buildProductThumbnail(item["item"].toString(), imagePath: gallery.isNotEmpty ? gallery.first : "", gpsStamp: item["gps"]?.toString(), width: 135, height: 95),
                     ),
                     const SizedBox(height: 6),
-                    Text(item["item"].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    Text(tr(item["item"].toString()), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                     const SizedBox(height: 2),
                     Text("₹${price.toStringAsFixed(0)} / ${isEgg ? 'Crate' : 'Bird'}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFFB45309))),
                     Text("स्टॉक: $stock ${isEgg ? 'Crate' : 'Bird'}", style: const TextStyle(fontSize: 10.5, color: Color(0xFF15803D), fontWeight: FontWeight.bold)),
