@@ -4099,7 +4099,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.shopping_bag, size: 15, color: Color(0xFF1E3A8A)),
@@ -4124,7 +4124,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.agriculture, size: 15, color: Color(0xFFB45309)),
@@ -4149,7 +4149,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.delivery_dining, size: 15, color: Color(0xFF6B21A8)),
@@ -4433,7 +4433,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
   Widget _buildPolicyTab() {
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: const [
+      children: [
         Text("🛡️ ${tr("आवर पॉलिसी")}", style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
         SizedBox(height: 12),
         Card(child: ListTile(leading: Icon(Icons.verified_user, color: Color(0xFF15803D)), title: Text("100% Cash-Free UPI सुरक्षा"), subtitle: Text("डिलीवरी के समय माल देखने के बाद सीधे किसान के बैंक QR पर UPI भुगतान करें।"))),
@@ -4726,8 +4726,8 @@ roleSwitchBtn("commuter", tr("कम्यूटर"), Icons.delivery_dining),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(tr("1. व्यक्तिगत व लोकेशन विवरण",
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D))),
+                            Text(tr("1. व्यक्तिगत व लोकेशन विवरण"),
+    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF15803D))),
                             const SizedBox(height: 10),
                             TextField(
                               controller: nameCtl,
