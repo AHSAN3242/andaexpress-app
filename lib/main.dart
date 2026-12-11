@@ -1340,20 +1340,20 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                 groupValue: _selectedDeliveryMode,
                 onChanged: (v) => setMState(() => _selectedDeliveryMode = v!),
               ),
-              RadioListTile<String>(
-                dense: true,
-                isMiniBulk ? tr("मिनी-बल्क बस स्टॉप (सीधे किसान UPI Pay After Delivery)") : tr("बस स्टॉप / मुख्य सड़क"),
-                subtitle: Text(isMiniBulk ? "ऑटो ₹500 + कम्यूटर ₹230 = ₹730 (1-तरफ) • फ़ीस: ₹${platformFee.toStringAsFixed(1)}" : "1-तरफ भाड़ा: ₹${baseOneWayFare.toStringAsFixed(0)} • फ़ीस: ₹${platformFee.toStringAsFixed(0)}"),
-                value: "bus_stop",
+                  RadioListTile<String>(
+      dense: true,
+      title: Text(isMiniBulk ? tr("मिनी-बल्क बस स्टॉप (सीधे किसान UPI Pay After Delivery)") : tr("बस स्टॉप / मुख्य सड़क")),
+      subtitle: Text(isMiniBulk ? "1-तरफ़ा ₹500 + कम्यूटर ₹230 = ₹730 (3-तरफ़ा) • फ़ीस: ₹${platformFee.toStringAsFixed(0)}" : "1-तरफ़ा ₹50 • फ़ीस: ₹${platformFee.toStringAsFixed(0)}"),
+      value: "bus_stop",
                 groupValue: _selectedDeliveryMode,
                 onChanged: (v) => setMState(() => _selectedDeliveryMode = v!),
               ),
                                       if (isHomeDeliveryEligible)
-                          RadioListTile<String>(
-                            dense: true,
-                            isMiniBulk ? tr("मिनी-बल्क घर तक (सीधे UPI Pay After Delivery)") : tr("घर / दुकान डिलीवरी"),
-                            subtitle: Text(isMiniBulk ? "ऑटो ₹500 + कम्यूटर ₹230 = ₹730 (1-तरफ़ा) • फ़ीस: ₹${platformFee.toStringAsFixed(1)}" : "1-तरफ़ा भाड़ा: ₹${finalOneWayFare.toStringAsFixed(0)} • फ़ीस: ₹${platformFee.toStringAsFixed(1)}"),
-                            value: "home",
+                                  RadioListTile<String>(
+          dense: true,
+          title: Text(isMiniBulk ? tr("मिनी-बल्क घर तक (सीधे UPI Pay After Delivery)") : tr("घर / दुकान डिलीवरी")),
+          subtitle: Text(isMiniBulk ? "1-तरफ़ा ₹500 + कम्यूटर ₹230 = ₹730 (3-तरफ़ा) • फ़ीस: ₹${platformFee.toStringAsFixed(0)}" : "1-तरफ़ा ₹50 • फ़ीस: ₹${platformFee.toStringAsFixed(0)}"),
+          value: "home",
                             groupValue: _selectedDeliveryMode,
                             onChanged: (v) => setMState(() => _selectedDeliveryMode = v!),
                           )
