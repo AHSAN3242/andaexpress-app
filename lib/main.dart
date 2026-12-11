@@ -155,6 +155,18 @@ String tr(String hi) {
     "वनराजा / ग्रामप्रिया": {"en": "Vanaraja / Gramapriya", "mr": "वनराजा / ग्रामप्रिया"},
     "ताज़ा हापुस आम (1 किलो बॉक्स)": {"en": "Fresh Alphonso Mangoes (1 Kg Box)", "mr": "ताजा हापूस आंबा (1 किलो बॉक्स)"},
     "चिकन शोरमा रोल (स्पेशल पैक)": {"en": "Chicken Shawarma Roll (Special Pack)", "mr": "चिकन शॉर्मा रोल (स्पेशल पॅक)"},
+       "आवर पॉलिसी": {"en": "Our Policy", "mr": "आमचे धोरण"},
+    "कैलेंडर खोलें": {"en": "Open Calendar", "mr": "कॅलेंडर उघडा"},
+    "दोपहर का ऑर्डर": {"en": "Afternoon Order", "mr": "दुपारची ऑर्डर"},
+    "शाम का ऑर्डर": {"en": "Evening Order", "mr": "संध्याकाळची ऑर्डर"},
+    "होम डिलीवरी": {"en": "Home Delivery", "mr": "होम डिलिव्हरी"},
+    "सेलर होम डिलीवरी": {"en": "Seller Home Delivery", "mr": "विक्रेता होम डिलिव्हरी"},
+    "सेल्फ़-पिकअप (₹0)": {"en": "Self-Pickup (₹0)", "mr": "सेल्फ-पिकअप (₹0)"},
+    "फार्म से स्वयं पिकअप (Self Pickup)": {"en": "Self Pickup from Farm", "mr": "फार्मवरून स्वतः पिकअप करा"},
+    "बस स्टॉप / मुख्य सड़क": {"en": "Bus Stop / Main Road (Commuter UPI)", "mr": "बस स्टॉप / मुख्य रस्ता (कम्यूटर UPI)"},
+    "घर / दुकान डिलीवरी": {"en": "Home / Shop Delivery", "mr": "घर / दुकान डिलिव्हरी"},
+    "Pay After Delivery via UPI (अनुशंसित)": {"en": "Pay After Delivery via UPI (Recommended)", "mr": "डिलिव्हरीनंतर UPI द्वारे पेमेंट (शिफारस केलेले)"},
+    "Cash on Delivery (किसान द्वारा स्वीकृत)": {"en": "Cash on Delivery (Approved by Farmer)", "mr": "कॅश ऑन डिलिव्हरी (शेतकऱ्याने मंजूर केलेले)"},
     };
   return dict[hi]?[AppState.lang] ?? hi;
 }
@@ -1263,7 +1275,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                           backgroundColor: const Color(0xFFDCFCE7),
                         ),
                         icon: const Icon(Icons.calendar_month, size: 16, color: Color(0xFF15803D)),
-                        label: const Text("कैलेंडर",
+                        label: Text(tr("कैलेंडर खोलें"),
                             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
                         onPressed: () async {
                           final picked = await showDatePicker(
@@ -1322,7 +1334,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
               const Text("डिलीवरी मोड चुनें:", style: TextStyle(fontWeight: FontWeight.bold)),
               RadioListTile<String>(
                 dense: true,
-                title: const Text("फार्म से स्वयं पिकअप (Self Pickup)"),
+                title: Text(tr("फार्म से स्वयं पिकअप (Self Pickup)")),
                 subtitle: Text("प्लेटफ़ॉर्म फ़ीस: ₹${platformFee.toStringAsFixed(1)} (₹0 भाड़ा)"),
                 value: "self",
                 groupValue: _selectedDeliveryMode,
@@ -1330,7 +1342,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
               ),
               RadioListTile<String>(
                 dense: true,
-                title: Text(isMiniBulk ? "मिनी-बल्क बस स्टॉप (ऑटो ड्राइवर UPI Pay After Delivery)" : "बस स्टॉप / मुख्य सड़क (कम्यूटर UPI Pay After Delivery)"),
+                isMiniBulk ? tr("मिनी-बल्क बस स्टॉप (सीधे किसान UPI Pay After Delivery)") : tr("बस स्टॉप / मुख्य सड़क"),
                 subtitle: Text(isMiniBulk ? "ऑटो ₹500 + कम्यूटर ₹230 = ₹730 (1-तरफ) • फ़ीस: ₹${platformFee.toStringAsFixed(1)}" : "1-तरफ भाड़ा: ₹${baseOneWayFare.toStringAsFixed(0)} • फ़ीस: ₹${platformFee.toStringAsFixed(0)}"),
                 value: "bus_stop",
                 groupValue: _selectedDeliveryMode,
@@ -1339,7 +1351,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                                       if (isHomeDeliveryEligible)
                           RadioListTile<String>(
                             dense: true,
-                            title: Text(isMiniBulk ? "मिनी-बल्क घर तक (ऑटो UPI Pay After Delivery)" : "घर / दुकान डिलीवरी (किसान द्वारा स्वीकृत)"),
+                            isMiniBulk ? tr("मिनी-बल्क घर तक (सीधे UPI Pay After Delivery)") : tr("घर / दुकान डिलीवरी"),
                             subtitle: Text(isMiniBulk ? "ऑटो ₹500 + कम्यूटर ₹230 = ₹730 (1-तरफ़ा) • फ़ीस: ₹${platformFee.toStringAsFixed(1)}" : "1-तरफ़ा भाड़ा: ₹${finalOneWayFare.toStringAsFixed(0)} • फ़ीस: ₹${platformFee.toStringAsFixed(1)}"),
                             value: "home",
                             groupValue: _selectedDeliveryMode,
@@ -1395,8 +1407,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       activeColor: const Color(0xFF9F2089),
-                      title: const Text(
-                        "Pay After Delivery via UPI (अनुशंसित)",
+                      title: Text(tr("Pay After Delivery via UPI (अनुशंसित)"),
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                       subtitle: const Text(
@@ -1417,8 +1428,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         activeColor: const Color(0xFF9F2089),
-                        title: const Text(
-                          "Cash on Delivery (किसान द्वारा स्वीकृत)",
+                        title: Text(tr("Cash on Delivery (किसान द्वारा स्वीकृत)"),
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                         ),
                         subtitle: const Text(
@@ -2134,18 +2144,18 @@ String _homeCatFilter = "सभी";
 
         void _openMarketplacePage() {
     final mpCategories = [
-      "सभी",
-      "📱 इलेक्ट्रॉनिक्स",
-      "🏍️ व्हीकल",
-      "⌚ फैशन व एक्सेसरीज़",
-      "🏠 होम एंड किचन",
-      "🍱 फ़ूड व डिशेज़",
-      "🍎 फ़्रूट्स",
-      "🌾 एग्री प्रोडक्ट",
-      "💄 ब्यूटी प्रोडक्ट",
-      "👕 क्लोथ्स",
-      "📦 अदर",
-    ];
+  "All",
+  "📱 Electronics",
+  "🏍️ Vehicles",
+  "⌚ Fashion & Accessories",
+  "🏠 Home & Kitchen",
+  "🍱 Food & Dishes",
+  "🍎 Fruits",
+  "🌾 Agri Products",
+  "💄 Beauty Products",
+  "👕 Clothes",
+  "📦 Other",
+];
 
     double calcPlatformFee(double amount) {
       if (amount < 100) return 0.0;
@@ -2192,7 +2202,7 @@ String _homeCatFilter = "सभी";
       AppState.marketplaceItems.addAll([
         {
           "title": "ताज़ा हापुस आम (1 किलो पेटी)",
-          "category": "🍎 फ़्रूट्स",
+          "category": "🍎 Fruits",
           "condition": "NEW",
           "price": 120,
           "mrp": 160,
@@ -2210,7 +2220,7 @@ String _homeCatFilter = "सभी";
         },
         {
           "title": "चिकन शोरमा रोल (स्पेशल प्लेट)",
-          "category": "🍱 फ़ूड व डिशेज़",
+          "category": "🍱 Food & Dishes",
           "condition": "NEW",
           "price": 50,
           "mrp": 70,
@@ -2228,7 +2238,7 @@ String _homeCatFilter = "सभी";
         },
         {
           "title": "पुराना 1 HP वाटर पंप (12 किलो)",
-          "category": "📱 इलेक्ट्रॉनिक्स",
+          "category": "📱 Electronics",
           "condition": "OLD",
           "price": 2000,
           "mrp": 3800,
@@ -2246,7 +2256,7 @@ String _homeCatFilter = "सभी";
         },
         {
           "title": "हीरो स्प्लेंडर प्लस (2019 मॉडल)",
-          "category": "🏍️ व्हीकल",
+          "category": "🏍️ Vehicles",
           "condition": "OLD",
           "price": 34000,
           "mrp": 55000,
@@ -2264,7 +2274,7 @@ String _homeCatFilter = "सभी";
         },
         {
           "title": "मेंस कैज़ुअल शर्ट व जींस कॉम्बो",
-          "category": "👕 क्लोथ्स",
+          "category": "👕 Clothes",
           "condition": "NEW",
           "price": 799,
           "mrp": 1299,
@@ -2689,7 +2699,7 @@ String _homeCatFilter = "सभी";
                                         backgroundColor: const Color(0xFFF3E8FF),
                                       ),
                                       icon: const Icon(Icons.calendar_month, size: 16, color: Color(0xFF9F2089)),
-                                      label: const Text("कैलेंडर खोलें",
+                                      label: Text(tr("कैलेंडर खोलें"),
                                           style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
                                       onPressed: () async {
                                         final picked = await showDatePicker(
@@ -2781,8 +2791,7 @@ String _homeCatFilter = "सभी";
                                       children: [
                                         if (!afternoonClosed)
                                           ChoiceChip(
-                                            label: Text(
-                                              "☀️ दोपहर का ऑर्डर",
+                                            label: Text("☀️ ${tr("दोपहर का ऑर्डर")}",
                                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: selectedSlotLabel == "☀️ दोपहर का ऑर्डर" ? Colors.white : Colors.black87),
                                             ),
                                             selected: selectedSlotLabel == "☀️ दोपहर का ऑर्डर",
@@ -2791,8 +2800,7 @@ String _homeCatFilter = "सभी";
                                           ),
                                         if (!eveningClosed)
                                           ChoiceChip(
-                                            label: Text(
-                                              "🌇 शाम का ऑर्डर",
+                                            label: Text("🌆 ${tr("शाम का ऑर्डर")}",
                                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: selectedSlotLabel == "🌇 शाम का ऑर्डर" ? Colors.white : Colors.black87),
                                             ),
                                             selected: selectedSlotLabel == "🌇 शाम का ऑर्डर",
@@ -2815,7 +2823,7 @@ String _homeCatFilter = "सभी";
                                     child: ChoiceChip(
                                       label: Center(
                                         child: Text(
-                                          isSellerCustom ? "🚚 सेलर होम डिलीवरी" : "🛵 होम डिलीवरी",
+                                          isSellerCustom ? "🚚 ${tr("सेलर होम डिलीवरी")}" : "🛵 ${tr("होम डिलीवरी")}",
                          style: TextStyle(fontSize: 11.5, color: isSelfPickup == false ? Colors.white : Colors.black87),
                         ),
                       ),
@@ -2828,8 +2836,7 @@ String _homeCatFilter = "सभी";
                                   Expanded(
                                     child: ChoiceChip(
                                       label: Center(
-                                        child: Text(
-                                          "🤝 सेल्फ़-पिकअप (₹0)",
+                                        child: Text("🤝 ${tr("सेल्फ़-पिकअप (₹0)")}",
                                         style: TextStyle(fontSize: 11.5, color: isSelfPickup == true ? Colors.white : Colors.black87),
                                         ),
                                       ),
