@@ -167,6 +167,9 @@ String tr(String hi) {
     "घर / दुकान डिलीवरी": {"en": "Home / Shop Delivery", "mr": "घर / दुकान डिलिव्हरी"},
     "Pay After Delivery via UPI (अनुशंसित)": {"en": "Pay After Delivery via UPI (Recommended)", "mr": "डिलिव्हरीनंतर UPI द्वारे पेमेंट (शिफारस केलेले)"},
     "Cash on Delivery (किसान द्वारा स्वीकृत)": {"en": "Cash on Delivery (Approved by Farmer)", "mr": "कॅश ऑन डिलिव्हरी (शेतकऱ्याने मंजूर केलेले)"},
+    "कार्ट में जोड़ें": {"en": "Add to Cart", "mr": "कार्टमध्ये जोडा"},
+    "अभी खरीदें": {"en": "Buy Now", "mr": "आत्ताच खरेदी करा"},
+    "अग्रिम जमा कर ऑर्डर बुक करें": {"en": "Advance Deposit & Book Order", "mr": "आगाऊ रक्कम भरून ऑर्डर बुक करा"},
     };
   return dict[hi]?[AppState.lang] ?? hi;
 }
@@ -1060,7 +1063,7 @@ _sellerListings = [...globalSellerListings];
               ],
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text("रद्द करें")),
+              TextButton(onPressed: () => Navigator.pop(dCtx), child: Text(tr("रद्द करें"))),
               OutlinedButton(
                 onPressed: () {
                   setState(() {
@@ -1089,7 +1092,7 @@ product['qty'] = updatedStock;
                   Navigator.pop(dCtx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("$qty $unit कार्ट में जोड़ा गया!"), duration: const Duration(seconds: 1)));
                 },
-                child: const Text("कार्ट में जोड़ें"),
+                child: Text(tr("कार्ट में जोड़ें")),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF9F2089), foregroundColor: Colors.white),
@@ -1121,7 +1124,7 @@ product['qty'] = updatedStock;
                   Navigator.pop(dCtx);
                   _showCheckout();
                 },
-                child: const Text("अभी खरीदें"),
+                child: Text(tr("अभी खरीदें")),
               ),
             ],
           );
@@ -1591,7 +1594,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                         duration: const Duration(seconds: 4),
                       ));
                     },
-                    child: Text(_selectedDeliveryMode == "self" ? "₹${advancePayNow.toStringAsFixed(1)} शुल्क जमा कर फार्म पिकअप बुक करें" : "₹${advancePayNow.toStringAsFixed(0)} अग्रिम जमा कर ऑर्डर बुक करें", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  child: Text(_selectedDeliveryMode == "self" ? "₹${advancePayNow.toStringAsFixed(0)} ${tr("शुल्क जमा कर फार्म पिकअप बुक करें")}" : "₹${advancePayNow.toStringAsFixed(0)} ${tr("अग्रिम जमा कर ऑर्डर बुक करें")}", style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
