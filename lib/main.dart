@@ -2168,54 +2168,6 @@ String _homeCatFilter = "सभी";
       if (amount <= 10000) return ((amount - 5000.0) / 5000.0) * 40.0;
       return 50.0;
     }
-int _calcGeoTierScore(Map item) {
-  final p = AppState.userProfile;
-  final userCity = (p["city"] ?? "").toString().trim().toLowerCase();
-  final userAddr = (p["deliveryAddress"] ?? "").toString().trim().toLowerCase();
-  final itemLoc = "${item['farmAddress'] ?? ''} ${item['location'] ?? ''} ${item['farm'] ?? ''} ${item['shopName'] ?? ''}".toLowerCase();
-
-  double km = 999.0;
-  final rawDist = (item["dist"] ?? "").toString().replaceAll(RegExp(r'[^0-9.]'), '');
-  final parsedDist = double.tryParse(rawDist);
-  if (parsedDist != null && parsedDist > 0) km = parsedDist;
-
-  // पहले से मौजूद GPS स्टैम्प से सटीक किलोमीटर दूरी निकालना (बिना API Key)
-  final gpsStr = (item["gps"] ?? "").toString();
-  final nums = RegExp(r'[0-9]+\.[0-9]+').allMatches(gpsStr).map((m) => double.tryParse(m.group(0)!) ?? 0.0).toList();
-  final uLat = double.tryParse((p["userLat"] ?? "").toString());
-  final uLng = double.tryParse((p["userLng"] ?? "").toString());
-  if (nums.length >= 2 && uLat != null && uLng != null) {
-    km = Geolocator.distanceBetween(uLat, uLng, nums[0], nums[1]) / 1000.0;
-  }
-
-  // Tier 1: अपना जिला / शहर (≤ 50 किमी — सबसे ऊपर दिखेगा)
-  if ((userCity.isNotEmpty && itemLoc.contains(userCity)) ||
-      (userAddr.isNotEmpty && userAddr.length >= 4 && itemLoc.contains(userAddr)) ||
-      km <= 50.0) {
-    return 100 + (km < 500 ? km.round() : 25);
-  }
-
-  // Tier 2: चारों दिशाओं के पड़ोसी जिले (50 से 150 किमी — उसके ठीक नीचे दिखेगा)
-  const neighborGroups = [
-    ["akola", "अकोला", "washim", "वाशिम", "buldhana", "बुलढाणा", "amravati", "अमरावती", "hingoli", "हिंगोली", "yavatmal", "यवतमाल"],
-    ["nagpur", "नागपुर", "wardha", "वर्धा", "bhandara", "भंडारा", "gondia", "गोंदिया", "chandrapur", "चंद्रपुर"],
-    ["pune", "पुणे", "satara", "सातारा", "ahmednagar", "अहमदनगर", "solapur", "सोलापुर", "raigad", "रायगड"],
-    ["nashik", "नाशिक", "dhule", "धुळे", "jalgaon", "जळगाव", "aurangabad", "औरंगाबाद", "chhatrapati sambhajinagar"],
-  ];
-  if (userCity.isNotEmpty) {
-    for (final grp in neighborGroups) {
-      final userInGrp = grp.any((c) => userCity.contains(c) || c.contains(userCity));
-      final itemInGrp = grp.any((c) => itemLoc.contains(c));
-      if (userInGrp && itemInGrp) return 200 + (km < 500 ? km.round() : 80);
-    }
-  }
-  if (km <= 150.0) {
-    return 200 + km.round();
-  }
-
-  // Tier 3: पूरे राज्य के अन्य शहर (ऐप कभी खाली नहीं दिखेगा)
-  return 300 + (km < 900 ? km.round() : 250);
-}
           
     double calcDeliveryCharge(Map item, int distanceKm, int qty, bool isSelfPickup) {
       if (isSelfPickup) return 0.0;
@@ -4126,7 +4078,51 @@ int _calcGeoTierScore(Map item) {
         }
                                             
   String _homeEggSub = "सभी";
+  int _calcGeoTierScore(Map item) {
+    final p = AppState.userProfile;
+    final userCity = (p["city"] ?? "").toString().trim().toLowerCase();
+    final userAddr = (p["deliveryAddress"] ?? "").toString().trim().toLowerCase();
+    final itemLoc = "${item['farmAddress'] ?? ''} ${item['location'] ?? ''} ${item['farm'] ?? ''} ${item['shopName'] ?? ''}".toLowerCase();
 
+    double km = 999.0;
+    final rawDist = (item["dist"] ?? "").toString().replaceAll(RegExp(r'[^0-9.]'), '');
+    final parsedDist = double.tryParse(rawDist);
+    if (parsedDist != null && parsedDist > 0) km = parsedDist;
+
+    final gpsStr = (item["gps"] ?? "").toString();
+    final nums = RegExp(r'[0-9]+\.[0-9]+').allMatches(gpsStr).map((m) => double.tryParse(m.group(0)!) ?? 0.0).toList();
+    final uLat = double.tryParse((p["userLat"] ?? "").toString());
+    final uLng = double.tryParse((p["userLng"] ?? "").toString());
+    if (nums.length >= 2 && uLat != null && uLng != null) {
+      km = Geolocator.distanceBetween(uLat, uLng, nums[0], nums[1]) / 1000.0;
+    }
+
+    if ((userCity.isNotEmpty && itemLoc.contains(userCity)) ||
+        (userAddr.isNotEmpty && userAddr.length >= 4 && itemLoc.contains(userAddr)) ||
+        km <= 50.0) {
+      return 100 + (km < 500 ? km.round() : 25);
+    }
+
+    const neighborGroups = [
+      ["akola", "अकोला", "washim", "वाशिम", "buldhana", "बुलढाणा", "amravati", "अमरावती", "hingoli", "हिंगोली", "yavatmal", "यवतमाल"],
+      ["nagpur", "नागपुर", "wardha", "वर्धा", "bhandara", "भंडारा", "gondia", "गोंदिया", "chandrapur", "चंद्रपुर"],
+      ["pune", "पुणे", "satara", "सातारा", "ahmednagar", "अहमदनगर", "solapur", "सोलापुर", "raigad", "रायगड"],
+      ["nashik", "नाशिक", "dhule", "धुळे", "jalgaon", "जळगाव", "aurangabad", "औरंगाबाद", "chhatrapati sambhajinagar"],
+    ];
+    if (userCity.isNotEmpty) {
+      for (final grp in neighborGroups) {
+        final userInGrp = grp.any((c) => userCity.contains(c) || c.contains(userCity));
+        final itemInGrp = grp.any((c) => itemLoc.contains(c));
+        if (userInGrp && itemInGrp) return 200 + (km < 500 ? km.round() : 80);
+      }
+    }
+    if (km <= 150.0) {
+      return 200 + km.round();
+    }
+
+    return 300 + (km < 900 ? km.round() : 250);
+  }
+  
 Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) {
   final liveAds = globalAllProducts.where((p) => ((p['availableQty'] as int?) ?? 1) > 0).toList();
   liveAds.sort((a, b) => _calcGeoTierScore(a).compareTo(_calcGeoTierScore(b)));
