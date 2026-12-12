@@ -167,8 +167,8 @@ String tr(String hi) {
     "घर / दुकान डिलीवरी": {"en": "Home / Shop Delivery", "mr": "घर / दुकान डिलिव्हरी"},
     "Pay After Delivery via UPI (अनुशंसित)": {"en": "Pay After Delivery via UPI (Recommended)", "mr": "डिलिव्हरीनंतर UPI द्वारे पेमेंट (शिफारस केलेले)"},
     "Cash on Delivery (किसान द्वारा स्वीकृत)": {"en": "Cash on Delivery (Approved by Farmer)", "mr": "कॅश ऑन डिलिव्हरी (शेतकऱ्याने मंजूर केलेले)"},
-    "कार्ट में जोड़ें": {"en": "Add to Cart", "mr": "कार्टमध्ये जोडा"},
-    "अभी खरीदें": {"en": "Buy Now", "mr": "आत्ताच खरेदी करा"},
+    "कार्ट में जोड़ें": {"en": "Add to Cart (कार्ट में जोड़ें)", "mr": "Add to Cart (कार्टमध्ये जोडा)"},
+    "अभी खरीदें": {"en": "Buy Now (अभी खरीदें)", "mr": "Buy Now (आत्ताच खरेदी करा)"},
     "अग्रिम जमा कर ऑर्डर बुक करें": {"en": "Advance Deposit & Book Order", "mr": "आगाऊ रक्कम भरून ऑर्डर बुक करा"},
     };
   return dict[hi]?[AppState.lang] ?? hi;
@@ -1459,13 +1459,13 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                     child: Column(
                       children: [
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          const Text("1. माल की शुद्ध कीमत (किसान को देय):"),
+                          const Text("1. माल की शुद्ध कीमत / Item Price (किसान को देय):", style: TextStyle(fontSize: 12)),
                           Text("₹${goodsTotal.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold)),
                         ]),
                         if (_selectedDeliveryMode != "self") ...[
                           const SizedBox(height: 4),
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text(isMiniBulk ? "2. सुरक्षा भाड़ा (ऑटो ₹500 + कम्यूटर ₹230 x 2):" : "2. सुरक्षा भाड़ा (आना+जाना • 2 x ₹${finalOneWayFare.toStringAsFixed(0)}):"),
+                            Text(isMiniBulk ? "2. सुरक्षा भाड़ा / Security Fare (ऑटो ₹500 + कम्यूटर ₹230 x 2):" : "2. सुरक्षा भाड़ा / Delivery Fare (आना+जाना • 2 x ₹${finalOneWayFare.toStringAsFixed(0)}):", style: const TextStyle(fontSize: 12)),
                             Text("₹${twoWayFare.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFB45309))),
                           ]),
                           if (extraDistanceFare > 0)
@@ -1476,7 +1476,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                         ],
                         const SizedBox(height: 4),
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Text(isMiniBulk ? "3. प्लेटफ़ॉर्म सेवा शुल्क ($totalUnits यूनिट फ्लैट छूट):" : "3. प्लेटफ़ॉर्म सेवा शुल्क ($totalUnits यूनिट स्लैब):"),
+                          Text(isMiniBulk ? "3. प्लेटफ़ॉर्म सेवा शुल्क / Platform Fee ($totalUnits यूनिट स्लैब छूट):" : "3. प्लेटफ़ॉर्म सेवा शुल्क / Platform Fee ($totalUnits यूनिट स्लैब):", style: const TextStyle(fontSize: 12)),
                           Text("₹${platformFee.toStringAsFixed(1)}", style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
                         ]),
                         const Divider(height: 12),
@@ -1494,12 +1494,12 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                     child: Column(
                       children: [
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          const Text("अभी ऑनलाइन अग्रिम जमा (सुरक्षा पूल):", style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
+                          const Text("अभी ऑनलाइन अग्रिम जमा / Online Advance (सुरक्षा पूल):", style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
                           Text("₹${advancePayNow.toStringAsFixed(1)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.blue)),
                         ]),
                         const SizedBox(height: 4),
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Text(_selectedDeliveryMode == "self" ? "फार्म पर किसान को नकद/UPI देय:" : "डिलीवरी पर देय (UPI किसान को):", style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+                          Text(_selectedDeliveryMode == "self" ? "फार्म पर किसान को नकद/UPI देय (Pay to Farmer):" : "डिलीवरी पर देय / Pay on Delivery (UPI किसान को):", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
                           Text("₹${codPayToFarmer.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87)),
                         ]),
                         if (_selectedDeliveryMode != "self") ...[
@@ -2168,7 +2168,55 @@ String _homeCatFilter = "सभी";
       if (amount <= 10000) return ((amount - 5000.0) / 5000.0) * 40.0;
       return 50.0;
     }
+int _calcGeoTierScore(Map item) {
+  final p = AppState.userProfile;
+  final userCity = (p["city"] ?? "").toString().trim().toLowerCase();
+  final userAddr = (p["deliveryAddress"] ?? "").toString().trim().toLowerCase();
+  final itemLoc = "${item['farmAddress'] ?? ''} ${item['location'] ?? ''} ${item['farm'] ?? ''} ${item['shopName'] ?? ''}".toLowerCase();
 
+  double km = 999.0;
+  final rawDist = (item["dist"] ?? "").toString().replaceAll(RegExp(r'[^0-9.]'), '');
+  final parsedDist = double.tryParse(rawDist);
+  if (parsedDist != null && parsedDist > 0) km = parsedDist;
+
+  // पहले से मौजूद GPS स्टैम्प से सटीक किलोमीटर दूरी निकालना (बिना API Key)
+  final gpsStr = (item["gps"] ?? "").toString();
+  final nums = RegExp(r'[0-9]+\.[0-9]+').allMatches(gpsStr).map((m) => double.tryParse(m.group(0)!) ?? 0.0).toList();
+  final uLat = double.tryParse((p["userLat"] ?? "").toString());
+  final uLng = double.tryParse((p["userLng"] ?? "").toString());
+  if (nums.length >= 2 && uLat != null && uLng != null) {
+    km = Geolocator.distanceBetween(uLat, uLng, nums[0], nums[1]) / 1000.0;
+  }
+
+  // Tier 1: अपना जिला / शहर (≤ 50 किमी — सबसे ऊपर दिखेगा)
+  if ((userCity.isNotEmpty && itemLoc.contains(userCity)) ||
+      (userAddr.isNotEmpty && userAddr.length >= 4 && itemLoc.contains(userAddr)) ||
+      km <= 50.0) {
+    return 100 + (km < 500 ? km.round() : 25);
+  }
+
+  // Tier 2: चारों दिशाओं के पड़ोसी जिले (50 से 150 किमी — उसके ठीक नीचे दिखेगा)
+  const neighborGroups = [
+    ["akola", "अकोला", "washim", "वाशिम", "buldhana", "बुलढाणा", "amravati", "अमरावती", "hingoli", "हिंगोली", "yavatmal", "यवतमाल"],
+    ["nagpur", "नागपुर", "wardha", "वर्धा", "bhandara", "भंडारा", "gondia", "गोंदिया", "chandrapur", "चंद्रपुर"],
+    ["pune", "पुणे", "satara", "सातारा", "ahmednagar", "अहमदनगर", "solapur", "सोलापुर", "raigad", "रायगड"],
+    ["nashik", "नाशिक", "dhule", "धुळे", "jalgaon", "जळगाव", "aurangabad", "औरंगाबाद", "chhatrapati sambhajinagar"],
+  ];
+  if (userCity.isNotEmpty) {
+    for (final grp in neighborGroups) {
+      final userInGrp = grp.any((c) => userCity.contains(c) || c.contains(userCity));
+      final itemInGrp = grp.any((c) => itemLoc.contains(c));
+      if (userInGrp && itemInGrp) return 200 + (km < 500 ? km.round() : 80);
+    }
+  }
+  if (km <= 150.0) {
+    return 200 + km.round();
+  }
+
+  // Tier 3: पूरे राज्य के अन्य शहर (ऐप कभी खाली नहीं दिखेगा)
+  return 300 + (km < 900 ? km.round() : 250);
+}
+          
     double calcDeliveryCharge(Map item, int distanceKm, int qty, bool isSelfPickup) {
       if (isSelfPickup) return 0.0;
       final String pType = (item["parcelType"] ?? "small_1kg").toString();
@@ -2943,7 +2991,7 @@ String _homeCatFilter = "सभी";
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text("सामान की कीमत ($qty नग):", style: const TextStyle(fontSize: 12.5)),
+                                        Text("सामान की कीमत / Item Price ($qty Qty):", style: const TextStyle(fontSize: 12.5)),
                                         Text("₹${itemTotal.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold)),
                                       ],
                                     ),
@@ -2953,8 +3001,8 @@ String _homeCatFilter = "सभी";
                                       children: [
                                         Text(
                                           isSelfPickup == true
-    ? "डिलीवरी भाड़ा (सेल्फ़-पिकअप):"
-    : (isSellerCustom ? "सेलर होम डिलीवरी भाड़ा:" : "होम डिलीवरी भाड़ा:"),
+    ? "डिलीवरी भाड़ा (Self-Pickup):"
+: (isSellerCustom ? "सेलर होम डिलीवरी (Seller Delivery):" : "होम डिलीवरी भाड़ा (Delivery Fee):"),
                                           style: const TextStyle(fontSize: 12.5),
                                         ),
                                         Text("₹${dCharge.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -2966,8 +3014,8 @@ String _homeCatFilter = "सभी";
                                       children: [
                                         Text(
                                           itemTotal < 100
-                                              ? "ऐप प्लेटफ़ॉर्म फ़ीस (<₹100 पर मुफ़्त):"
-                                              : "ऐप प्लेटफ़ॉर्म फ़ीस (स्लैब दर):",
+                                              ? "ऐप प्लेटफ़ॉर्म फ़ीस / Platform Fee (<₹100 Free):"
+: "ऐप प्लेटफ़ॉर्म फ़ीस / Platform Fee (Slab):",
                                           style: const TextStyle(fontSize: 12.5),
                                         ),
                                         Text("₹${pFee.toStringAsFixed(2)}",
@@ -3001,7 +3049,7 @@ String _homeCatFilter = "सभी";
                                   ),
                                   icon: const Icon(Icons.shopping_bag),
                                   label: Text(
-                                    "Buy Now • ₹${grandTotal.toStringAsFixed(2)}",
+                                    "Buy Now (अभी खरीदें) • ₹${grandTotal.toStringAsFixed(2)}",
                                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                   ),
                                                                     onPressed: () {
@@ -4081,6 +4129,8 @@ String _homeCatFilter = "सभी";
 
 Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) {
   final liveAds = globalAllProducts.where((p) => ((p['availableQty'] as int?) ?? 1) > 0).toList();
+  liveAds.sort((a, b) => _calcGeoTierScore(a).compareTo(_calcGeoTierScore(b)));
+
   final baseItems = customList ?? liveAds;
   final gridItems = baseItems.where((p) {
     final title = (p['item'] ?? '').toString().toLowerCase();
@@ -4298,7 +4348,7 @@ Widget _buildEcommerceHomeBody({List? customList, bool hideTopRoleBar = false}) 
         const SizedBox(height: 8),
       ],
         if (liveAds.isNotEmpty) ...[
-          Text("🔥 ${tr("लेटेस्ट लाइव विज्ञापन (सीधे फार्म से)")}", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+          Text(tr("🔥 लेटेस्ट लाइव विज्ञापन (सीधे फार्म से)"), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
           const SizedBox(height: 8),
           SizedBox(
   height: 148,
