@@ -405,7 +405,7 @@ class _AndaRootState extends State<AndaRoot> {
                             padding: EdgeInsets.only(top: 8),
                             child: Text(
                               "मैंने नो-कैश पॉलिसी, Pay After Delivery via UPI, सटीक नाम मिलान व साइबर फ्रॉड से बचाव के सभी नियम पढ़ लिए हैं, मुझे यह पूरी तरह मान्य हैं।",
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF14532D)),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF9F2089)),
                             ),
                           ),
                         ),
@@ -420,7 +420,7 @@ class _AndaRootState extends State<AndaRoot> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: (_role.isNotEmpty && _agreeAllRules) ? const Color(0xFF15803D) : Colors.grey.shade400,
+                  backgroundColor: (_role.isNotEmpty && _agreeAllRules) ? const Color(0xFF9F2089) : Colors.grey.shade400,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
