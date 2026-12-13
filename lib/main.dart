@@ -405,7 +405,7 @@ class _AndaRootState extends State<AndaRoot> {
                             padding: EdgeInsets.only(top: 8),
                             child: Text(
                               "मैंने नो-कैश पॉलिसी, Pay After Delivery via UPI, सटीक नाम मिलान व साइबर फ्रॉड से बचाव के सभी नियम पढ़ लिए हैं, मुझे यह पूरी तरह मान्य हैं।",
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF9F2089)),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF14532D)),
                             ),
                           ),
                         ),
@@ -1264,12 +1264,12 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
   );
 }),
               const SizedBox(height: 6),
-              Text("📍 स्रोत फार्म: ${_cartItems.first['farm']} (${maxDistanceKm.toStringAsFixed(1)} किमी)", style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
+              Text("📍 स्रोत फार्म / Farm's Name: ${_cartItems.first['farm']} (${maxDistanceKm.toStringAsFixed(1)} किमी)", style: const TextStyle(fontSize: 11, color: Colors.blueGrey)),
                    Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Expanded(
-                        child: Text("📅 पसंदीदा डिलीवरी तारीख चुनें (30 दिन तक):",
+                        child: Text("📅 पसंदीदा डिलीवरी तारीख चुनें/Choose delivery date (30 दिन / Days):",
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                       ),
                       TextButton.icon(
@@ -1278,7 +1278,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                           backgroundColor: const Color(0xFFDCFCE7),
                         ),
                         icon: const Icon(Icons.calendar_month, size: 16, color: Color(0xFF15803D)),
-                        label: Text(tr("कैलेंडर खोलें"),
+                        label: Text(tr("Calendar"),
                             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
                         onPressed: () async {
                           final picked = await showDatePicker(
@@ -1334,18 +1334,18 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                         ],
                         const SizedBox(height: 10),
                   const SizedBox(height: 10),
-              const Text("डिलीवरी मोड चुनें:", style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text("डिलीवरी मोड चुनें / delivery Mode:", style: TextStyle(fontWeight: FontWeight.bold)),
               RadioListTile<String>(
                 dense: true,
-                title: Text(tr("फार्म से स्वयं पिकअप (Self Pickup)")),
-                subtitle: Text("प्लेटफ़ॉर्म फ़ीस: ₹${platformFee.toStringAsFixed(1)} (₹0 भाड़ा)"),
+                title: Text(tr("फार्म से स्वयं पिकअप (Self Pickup from Farm)")),
+                subtitle: Text("platforms fee: ₹${platformFee.toStringAsFixed(1)} (₹0 del charge)"),
                 value: "self",
                 groupValue: _selectedDeliveryMode,
                 onChanged: (v) => setMState(() => _selectedDeliveryMode = v!),
               ),
                   RadioListTile<String>(
       dense: true,
-      title: Text(isMiniBulk ? tr("मिनी-बल्क बस स्टॉप (सीधे किसान UPI Pay After Delivery)") : tr("बस स्टॉप / मुख्य सड़क")),
+      title: Text(isMiniBulk ? tr("मिनी-बल्क बस स्टॉप (सीधे किसान UPI Pay After Delivery)") : tr("बस स्टॉप / Bus Stop")),
       subtitle: Text(isMiniBulk ? "1-तरफ़ा ₹500 + कम्यूटर ₹230 = ₹730 (3-तरफ़ा) • फ़ीस: ₹${platformFee.toStringAsFixed(0)}" : "1-तरफ़ा ₹50 • फ़ीस: ₹${platformFee.toStringAsFixed(0)}"),
       value: "bus_stop",
                 groupValue: _selectedDeliveryMode,
@@ -1354,7 +1354,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                                       if (isHomeDeliveryEligible)
                                   RadioListTile<String>(
           dense: true,
-          title: Text(isMiniBulk ? tr("मिनी-बल्क घर तक (सीधे UPI Pay After Delivery)") : tr("घर / दुकान डिलीवरी")),
+          title: Text(isMiniBulk ? tr("मिनी-बल्क घर तक (सीधे UPI Pay After Delivery)") : tr("घर / Home")),
           subtitle: Text(isMiniBulk ? "1-तरफ़ा ₹500 + कम्यूटर ₹230 = ₹730 (3-तरफ़ा) • फ़ीस: ₹${platformFee.toStringAsFixed(0)}" : "1-तरफ़ा ₹50 • फ़ीस: ₹${platformFee.toStringAsFixed(0)}"),
           value: "home",
                             groupValue: _selectedDeliveryMode,
@@ -1371,8 +1371,8 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                             ),
                             child: Text(
                               totalUnits <= 5
-                                  ? "🔒 1 से 5 यूनिट पर होम डिलीवरी उपलब्ध नहीं है — कृपया ऊपर 'बस स्टॉप / मुख्य पॉइंट' चुनें।"
-                                  : "🔒 इस बैच पर किसान द्वारा 6–20 यूनिट की होम डिलीवरी बंद है — कृपया 'बस स्टॉप / मुख्य पॉइंट' चुनें।",
+                                  ? "🔒 1 से 5 यूनिट पर होम डिलीवरी उपलब्ध नहीं है/No HOD— कृपया ऊपर 'बस स्टॉप / मुख्य पॉइंट' चुनें।"
+                                  : "🔒 इस बैच पर किसान द्वारा 6–20 यूनिट की होम डिलीवरी बंद है/No HOD— कृपया 'बस स्टॉप / मुख्य पॉइंट' चुनें।",
                               style: TextStyle(fontSize: 11, color: Colors.grey.shade700, fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -1382,7 +1382,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                 TextField(
                   controller: _buyerAddressCtl,
                   decoration: InputDecoration(
-                    labelText: _selectedDeliveryMode == "bus_stop" ? "नज़दीकी बस स्टॉप / लैंडमार्क (अनिवार्य *)" : "घर/दुकान का पूरा पता (अनिवार्य *)",
+                    labelText: _selectedDeliveryMode == "bus_stop" ? "नज़दीकी बस स्टॉप/Nearest Bus stop" : "घर/Home add(अनिवार्य *)",
                     border: const OutlineInputBorder(),
                     isDense: true,
                     prefixIcon: const Icon(Icons.location_on, color: Colors.red),
