@@ -395,9 +395,9 @@ class _AndaRootState extends State<AndaRoot> {
                       children: [
                         Checkbox(
                           value: _agreeAllRules,
-                          activeColor: const Color(0xFF15803D),
+                          activeColor: const Color(0xFF9F2089),
                           checkColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFF15803D), width: 2),
+                          side: const BorderSide(color: Color(0xFF9F2089), width: 2),
                           onChanged: (v) => setState(() => _agreeAllRules = v ?? false),
                         ),
                         const Expanded(
@@ -1459,31 +1459,31 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                     child: Column(
                       children: [
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          const Text("1. माल की शुद्ध कीमत / Item Price (किसान को देय):", style: TextStyle(fontSize: 12)),
-                          Text("₹${goodsTotal.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold)),
-                        ]),
-                        if (_selectedDeliveryMode != "self") ...[
-                          const SizedBox(height: 4),
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text(isMiniBulk ? "2. सुरक्षा भाड़ा / Security Fare (ऑटो ₹500 + कम्यूटर ₹230 x 2):" : "2. सुरक्षा भाड़ा / Delivery Fare (आना+जाना • 2 x ₹${finalOneWayFare.toStringAsFixed(0)}):", style: const TextStyle(fontSize: 12)),
-                            Text("₹${twoWayFare.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFB45309))),
-                          ]),
-                          if (extraDistanceFare > 0)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text("ℹ️ 30km से अधिक दूरी (+₹${extraDistanceFare.toStringAsFixed(0)}) भाड़े में शामिल", style: const TextStyle(fontSize: 10, color: Colors.blueGrey)),
-                            ),
-                        ],
-                        const SizedBox(height: 4),
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Text(isMiniBulk ? "3. प्लेटफ़ॉर्म सेवा शुल्क / Platform Fee ($totalUnits यूनिट स्लैब छूट):" : "3. प्लेटफ़ॉर्म सेवा शुल्क / Platform Fee ($totalUnits यूनिट स्लैब):", style: const TextStyle(fontSize: 12)),
-                          Text("₹${platformFee.toStringAsFixed(1)}", style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
-                        ]),
-                        const Divider(height: 12),
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          const Text("कुल ऑर्डर मूल्य (Gross Bill):", style: TextStyle(fontWeight: FontWeight.bold)),
-                          Text("₹${totalOrderBill.toStringAsFixed(1)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF15803D))),
-                        ]),
+  const Expanded(child: Text("1. माल की कीमत (Item Price):", style: TextStyle(fontSize: 12.5))),
+  Text("₹${goodsTotal.toStringAsFixed(0)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+]),
+if (_selectedDeliveryMode != "self") ...[
+  const SizedBox(height: 6),
+  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+    Expanded(child: Text(isMiniBulk ? "2. सुरक्षा भाड़ा (Security Fare):" : "2. डिलीवरी भाड़ा (2 x ₹${finalOneWayFare.toStringAsFixed(0)}):", style: const TextStyle(fontSize: 12.5))),
+    Text("₹${twoWayFare.toStringAsFixed(0)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFFEA580C))),
+  ]),
+  if (extraDistanceFare > 0)
+    Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Text("ℹ️ 30km से अधिक दूरी (+₹${extraDistanceFare.toStringAsFixed(0)}) भाड़े में शामिल", style: const TextStyle(fontSize: 10.5, color: Colors.black54)),
+    ),
+],
+const SizedBox(height: 6),
+Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+  Expanded(child: Text("3. प्लेटफ़ॉर्म फ़ीस (Platform Fee):", style: const TextStyle(fontSize: 12.5))),
+  Text("₹${platformFee.toStringAsFixed(2)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
+]),
+const Divider(height: 16),
+Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+  const Text("कुल देय राशि (Total):", style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold)),
+  Text("₹${totalOrderBill.toStringAsFixed(2)}", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+]),
                       ],
                     ),
                   ),
@@ -1494,14 +1494,14 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                     child: Column(
                       children: [
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          const Text("अभी ऑनलाइन अग्रिम जमा / Online Advance (सुरक्षा पूल):", style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
-                          Text("₹${advancePayNow.toStringAsFixed(1)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.blue)),
-                        ]),
-                        const SizedBox(height: 4),
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Text(_selectedDeliveryMode == "self" ? "फार्म पर किसान को नकद/UPI देय (Pay to Farmer):" : "डिलीवरी पर देय / Pay on Delivery (UPI किसान को):", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
-                          Text("₹${codPayToFarmer.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87)),
-                        ]),
+  const Expanded(child: Text("अभी ऑनलाइन अग्रिम (Online Advance):", style: TextStyle(fontSize: 12.5, color: Colors.blue, fontWeight: FontWeight.bold))),
+  Text("₹${advancePayNow.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Colors.blue)),
+]),
+const SizedBox(height: 5),
+Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+  Expanded(child: Text(_selectedDeliveryMode == "self" ? "फार्म पर देय (Pay to Farmer):" : "डिलीवरी पर UPI देय (Pay on Delivery):", style: const TextStyle(fontSize: 12.5, color: Colors.black87, fontWeight: FontWeight.bold))),
+  Text("₹${codPayToFarmer.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Colors.black87)),
+]),
                         if (_selectedDeliveryMode != "self") ...[
                           const SizedBox(height: 4),
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
