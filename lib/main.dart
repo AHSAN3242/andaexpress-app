@@ -170,6 +170,7 @@ String tr(String hi) {
     "कार्ट में जोड़ें": {"en": "Add to Cart (कार्ट में जोड़ें)", "mr": "Add to Cart (कार्टमध्ये जोडा)"},
     "अभी खरीदें": {"en": "Buy Now (अभी खरीदें)", "mr": "Buy Now (आत्ताच खरेदी करा)"},
     "अग्रिम जमा कर ऑर्डर बुक करें": {"en": "Advance Deposit & Book Order", "mr": "आगाऊ रक्कम भरून ऑर्डर बुक करा"},
+    "खेप तुरंत लाइव करें": {"en": "Publish Batch Live", "mr": "बॅच त्वरित लाइव्ह करा"},
     };
   return dict[hi]?[AppState.lang] ?? hi;
 }
@@ -395,7 +396,7 @@ class _AndaRootState extends State<AndaRoot> {
                       children: [
                         Checkbox(
                           value: _agreeAllRules,
-                          activeColor: const Color(0xFF9F2089),
+                          activeColor: const Color(0xFF15803D),
                           checkColor: Colors.white,
                           side: const BorderSide(color: Color(0xFF9F2089), width: 2),
                           onChanged: (v) => setState(() => _agreeAllRules = v ?? false),
@@ -405,7 +406,7 @@ class _AndaRootState extends State<AndaRoot> {
                             padding: EdgeInsets.only(top: 8),
                             child: Text(
                               "मैंने नो-कैश पॉलिसी, Pay After Delivery via UPI, सटीक नाम मिलान व साइबर फ्रॉड से बचाव के सभी नियम पढ़ लिए हैं, मुझे यह पूरी तरह मान्य हैं।",
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF14532D)),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF15803DD)),
                             ),
                           ),
                         ),
@@ -962,13 +963,13 @@ _sellerListings = [...globalSellerListings];
               children: [
                 Text("फार्म: ${product['farm']}", style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
                 const SizedBox(height: 8),
-                Text("दर: ₹${price.toStringAsFixed(0)} / $unit", style: const TextStyle(color: Color(0xFF15803D), fontWeight: FontWeight.bold)),
+                Text("दर / Rates: ₹${price.toStringAsFixed(0)} / $unit", style: const TextStyle(color: Color(0xFF15803D), fontWeight: FontWeight.bold)),
                 if (isEgg) ...[
                   const SizedBox(height: 4),
                   Text("1 क्रेट = $pcs अंडे (₹$perPiece/अंडा)", style: const TextStyle(color: Color(0xFFB45309), fontSize: 12, fontWeight: FontWeight.bold)),
                 ],
                 const SizedBox(height: 16),
-                Text("ज़रूरी मात्रा ($unit):", style: const TextStyle(fontWeight: FontWeight.w500)),
+                Text("ज़रूरी मात्रा / ($unit):", style: const TextStyle(fontWeight: FontWeight.w500)),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1032,32 +1033,69 @@ _sellerListings = [...globalSellerListings];
                           final double twoWayFare = oneWayFare * 2;
                           final double grandTotal = goodsAmt + pFee + twoWayFare;
 
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "किसान माल कीमत: ₹${goodsAmt.toStringAsFixed(0)}",
-                                style: const TextStyle(fontSize: 13, color: Colors.black87),
-                              ),
-                              Text(
-                                "प्लेटफ़ॉर्म फ़ीस (₹${AppRates.getPlatformUnitFee(qty)}/इकाई): +₹${pFee.toStringAsFixed(pFee % 1 == 0 ? 0 : 1)}",
-                                style: const TextStyle(fontSize: 13, color: Color(0xFF15803D), fontWeight: FontWeight.w600),
-                              ),
-                              Text(
-                                "डिलीवरी भाड़ा (1-तरफ़ा ₹${oneWayFare.toStringAsFixed(0)} • सुरक्षित 2X): +₹${twoWayFare.toStringAsFixed(0)}",
-                                style: const TextStyle(fontSize: 12.5, color: Colors.deepOrange, fontWeight: FontWeight.w600),
-                              ),
-                              Text(
-                                "(सफल डिलीवरी पर ₹${oneWayFare.toStringAsFixed(0)} वॉलेट में वापस)",
-                                style: const TextStyle(fontSize: 11, color: Colors.grey),
-                              ),
-                              const Divider(height: 12),
-                              Text(
-                                "कुल अमाउंट (Total): ₹${grandTotal.toStringAsFixed(grandTotal % 1 == 0 ? 0 : 1)}",
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          );
+                          return Container(
+  padding: const EdgeInsets.all(10),
+  decoration: BoxDecoration(
+    color: const Color(0xFFF0FDF4),
+    borderRadius: BorderRadius.circular(10),
+    border: Border.all(color: const Color(0xFF16A34A).withOpacity(0.4)),
+  ),
+  child: Column(
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Expanded(
+            child: Text("1. किसान माल कीमत (Item Price):", style: TextStyle(fontSize: 12.5)),
+          ),
+          Text("₹${goodsAmt.toStringAsFixed(0)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+        ],
+      ),
+      const SizedBox(height: 5),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              "2. प्लेटफ़ॉर्म फ़ीस / Platform Fee (₹${AppRates.getPlatformUnitFee(qty)}/unit):",
+              style: const TextStyle(fontSize: 12.5, color: Color(0xFF15803D)),
+            ),
+          ),
+          Text("+₹${pfee.toStringAsFixed(0)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+        ],
+      ),
+      const SizedBox(height: 5),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Expanded(
+            child: Text(
+              "3. डिलीवरी भाड़ा / Delivery Fare (2X):",
+              style: TextStyle(fontSize: 12.5, color: Colors.deepOrange),
+            ),
+          ),
+          Text("+₹${twoWayFare.toStringAsFixed(0)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.deepOrange)),
+        ],
+      ),
+      const SizedBox(height: 3),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          "(सफल डिलीवरी पर ₹${oneWayFare.toStringAsFixed(0)} वॉलेट में वापस / Wallet Refund)",
+          style: const TextStyle(fontSize: 10.5, color: Colors.black54),
+        ),
+      ),
+      const Divider(height: 14),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text("कुल अमाउंट (Total):", style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold)),
+          Text("₹${grandTotal.toStringAsFixed(grandTotal % 1 == 0 ? 0 : 1)}", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+        ],
+      ),
+    ],
+  ),
+);
                         },
                       ),
               ],
@@ -1702,15 +1740,15 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text("नई खेप लिस्ट करें (सभी फील्ड अनिवार्य *)", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+                  const Text("नई खेप/New listing (सभी अनिवार्य/All compulsory*)", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
                   const Divider(),
                   const Text("1. प्रकार चुनें (Type) *:", style: TextStyle(fontWeight: FontWeight.bold)),
                   Row(
                     children: [
                       Expanded(
                         child: RadioListTile<String>(
-                          title: const Text("अंडे"),
-                          value: "अंडे",
+                          title: const Text("अंडे/Eggs"),
+                          value: "अंडे/Eggs",
                           groupValue: selectedType,
                           onChanged: (v) {
                             setBState(() {
@@ -1723,8 +1761,8 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       ),
                       Expanded(
                         child: RadioListTile<String>(
-                          title: const Text("पक्षी/बर्ड्स"),
-                          value: "पक्षी/बर्ड्स",
+                          title: const Text("पक्षी/birds"),
+                          value: "पक्षी/birds",
                           groupValue: selectedType,
                           onChanged: (v) {
                             setBState(() {
@@ -1777,20 +1815,20 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     TextField(
                       controller: birdWeightCtl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: "पक्षी का औसत वजन (kg) *", hintText: "उदा. 0.25 या 1.8", border: OutlineInputBorder(), isDense: true, prefixIcon: Icon(Icons.scale, color: Color(0xFF15803D))),
+                      decoration: const InputDecoration(labelText: "पक्षी का औसत वजन / Weight (kg) *", hintText: "उदा. 0.25 या 1.8", border: OutlineInputBorder(), isDense: true, prefixIcon: Icon(Icons.scale, color: Color(0xFF15803D))),
                     ),
                   ] else ...[
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Expanded(child: TextField(controller: prodDateCtl, decoration: const InputDecoration(labelText: "उत्पादन तिथि *", border: OutlineInputBorder(), isDense: true))),
+                        Expanded(child: TextField(controller: prodDateCtl, decoration: const InputDecoration(labelText: "उत्पादन तिथि/mgf dt*", border: OutlineInputBorder(), isDense: true))),
                         const SizedBox(width: 10),
-                        Expanded(child: TextField(controller: eggWeightCtl, decoration: const InputDecoration(labelText: "अंडे का वजन (g) *", hintText: "उदा. 12 या 50-55", border: OutlineInputBorder(), isDense: true))),
+                        Expanded(child: TextField(controller: eggWeightCtl, decoration: const InputDecoration(labelText: "अंडे का वजन/Weight (g) *", hintText: "उदा. 12 या 50-55", border: OutlineInputBorder(), isDense: true))),
                       ],
                     ),
                   ],
                   const SizedBox(height: 10),
-                  Text(isEgg ? "2. अंडे की नस्ल *:" : "3. पक्षी की नस्ल *:", style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(isEgg ? "2. अंडे की नस्ल / Egg Breed *:" : "5. पक्षी की नस्ल / Bird Breed *:", style: const TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1821,8 +1859,8 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("📸 फोटो अपलोड (${uploadedPhotos.length}/7) *:", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF15803D))),
-                            Text(uploadedPhotos.isEmpty ? "कम से कम 1 फोटो अनिवार्य" : "GPS: $liveGpsCoord", style: TextStyle(fontSize: 10, color: uploadedPhotos.isEmpty ? Colors.red : Colors.blueGrey, fontWeight: FontWeight.w600)),
+                            Text("📸 photo (${uploadedPhotos.length}/7) *:", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF15803D))),
+                            Text(uploadedPhotos.isEmpty ? "कम से कम 1 photo अनिवार्य" : "GPS: $liveGpsCoord", style: TextStyle(fontSize: 10, color: uploadedPhotos.isEmpty ? Colors.red : Colors.blueGrey, fontWeight: FontWeight.w600)),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -1863,7 +1901,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                 child: OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF15803D), side: const BorderSide(color: Color(0xFF15803D))),
                                   icon: const Icon(Icons.camera_alt, size: 16),
-                                  label: Text(uploadedPhotos.isEmpty ? "1. कंबाइन फोटो 📷" : "कांटे का फोटो 📷"),
+                                  label: Text(uploadedPhotos.isEmpty ? "1. कंबाइन / Combine 📷" : "कांटे / weight 📷"),
                                   onPressed: () => pickSinglePhoto(ImageSource.camera),
                                 ),
                               ),
@@ -1872,7 +1910,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                 child: OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF9F2089), side: const BorderSide(color: Color(0xFF9F2089))),
                                   icon: const Icon(Icons.photo_library, size: 16),
-                                  label: const Text("गैलरी से चुनें 🖼️"),
+                                  label: const Text("गैलरी/Gallery 🖼️"),
                                   onPressed: pickMultipleGalleryPhotos,
                                 ),
                               ),
@@ -1884,17 +1922,17 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(child: TextField(controller: qtyCtl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: "मात्रा ($unitLabel) *", border: const OutlineInputBorder()))),
+                      Expanded(child: TextField(controller: qtyCtl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: "मात्रा/Qty ($unitLabel) *", border: const OutlineInputBorder()))),
                       if (isEgg) ...[
                         const SizedBox(width: 10),
-                        Expanded(child: TextField(controller: piecesCtl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: "1 क्रेट में अंडे *", border: OutlineInputBorder()))),
+                        Expanded(child: TextField(controller: piecesCtl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: "1 क्रेट में अंडे/Eggs per Crate*", border: OutlineInputBorder()))),
                       ],
                     ],
                   ),
                   const SizedBox(height: 10),
                   TextField(controller: rateCtl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: rateLabel, border: const OutlineInputBorder())),
                   const SizedBox(height: 10),
-                  TextField(controller: addressCtl, decoration: const InputDecoration(labelText: "फार्म का पूरा पिकअप पता *", border: OutlineInputBorder())),
+                  TextField(controller: addressCtl, decoration: const InputDecoration(labelText: "फार्म का पूरा पिकअप पता/Farm Pickup Address *", border: OutlineInputBorder())),
                   const SizedBox(height: 16),
                                 // 🔒 किसान की पसंद पर आधारित COD चेकबॉक्स व कानूनी अस्वीकरण
               Container(
@@ -1921,7 +1959,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                         ),
                         const Expanded(
                           child: Text(
-                            "विश्वसनीय कम्यूटर हेतु नकद (COD) की अनुमति दें",
+                            "विश्वसनीय कम्यूटर हेतु नकद / Allow COD for Commuter",
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
                           ),
                         ),
@@ -1948,7 +1986,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                           ),
                           const Expanded(
                             child: Text(
-                              "🏠 होम डिलीवरी अनुमति (6 से 20 यूनिट ऑर्डर हेतु — किसान स्वयं या अपने व्यक्ति से घर पहुँचाएगा)",
+                              "🏠 होम डिलीवरी अनुमति / Allow Home Delivery (6-20 Units)",
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Colors.black87),
                             ),
                           ),
@@ -2063,7 +2101,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
     
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("खेप अनिवार्य सत्यापन के साथ लाइव हो गई!")));
                     },
-                    child: const Text("खेप तुरंत लाइव करें", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                    child: Text(tr("खेप तुरंत लाइव करें"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
                 ],
               ),
@@ -4653,7 +4691,7 @@ roleSwitchBtn("commuter", tr("कम्यूटर"), Icons.delivery_dining),
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                nameCtl.text.trim().isEmpty ? "अंडा एक्सप्रेस सदस्य" : nameCtl.text.trim(),
+                                nameCtl.text.trim().isEmpty ? "अंडा एक्सप्रेस सदस्य/Anda Exp Member" : nameCtl.text.trim(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5),
@@ -5241,7 +5279,7 @@ final String dropAddr = cPickupLoc.isNotEmpty ? cPickupLoc : rawDropAddr;
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  otpUnlocked ? "OTP: $otpCode" : "🔒 पेमेंट पुष्टि बाकी",
+                                  otpUnlocked ? "OTP: $otpCode" : "🔒 पेमेंट पुष्टि बाकी/payment confirmation is pending",
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11.5,
@@ -5253,12 +5291,12 @@ final String dropAddr = cPickupLoc.isNotEmpty ? cPickupLoc : rawDropAddr;
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            "ऑर्डर #$ordId • स्थिति: ${st == 'delivered' ? '✅ डिलीवर पूर्ण' : (st == 'in_transit' ? '🚚 रास्ते में' : '📦 पैक/तैयार')}",
+                            "ऑर्डर/order #$ordId • स्थिति/status: ${st == 'delivered' ? '✅ डिलीवर पूर्ण/del complete' : (st == 'in_transit' ? '🚚 रास्ते में/on way' : '📦 पैक/packed')}",
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            "पता: $dropAddr • किसान को देय: ₹${amt.toStringAsFixed(0)}",
+                            "पता/Add: $dropAddr • किसान को देय/Saller Bill: ₹${amt.toStringAsFixed(0)}",
                             style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
                           ),
                                              if (!isSelf && cPickupLoc.isNotEmpty) ...[
@@ -5272,7 +5310,7 @@ final String dropAddr = cPickupLoc.isNotEmpty ? cPickupLoc : rawDropAddr;
       border: Border.all(color: const Color(0xFFF59E0B)),
     ),
     child: Text(
-      "📍 कम्यूटर अंतिम डिलीवरी/पिकअप पॉइंट: $cPickupLoc (मूल पता: $rawDropAddr)",
+      "📍 कम्यूटर अंतिम डिलीवरी/पिकअप पॉइंट/pickup point: $cPickupLoc (मूल पता/Add: $rawDropAddr)",
       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
     ),
   ),
@@ -5298,8 +5336,8 @@ final String dropAddr = cPickupLoc.isNotEmpty ? cPickupLoc : rawDropAddr;
                               ),
                               child: Text(
                                 isDone
-                                    ? "✅ वापसी किराया बचत ₹${refAmt.toStringAsFixed(0)} आपके ऐप वॉलेट में रिफंड हो गया है!"
-                                    : "💰 वापसी किराया बचत: ₹${refAmt.toStringAsFixed(0)} (डिलीवरी पूर्ण होने पर ऐप वॉलेट में रिफंड होगा)",
+                                    ? "✅ वापसी किराया बचत ₹${refAmt.toStringAsFixed(0)} आपके ऐप वॉलेट में रिफंड हो गया है/refund is successful!"
+                                    : "💰 वापसी किराया बचत: ₹${refAmt.toStringAsFixed(0)} (डिलीवरी पूर्ण होने पर ऐप वॉलेट में रिफंड होगा/refund after delivery)",
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -5338,7 +5376,7 @@ Builder(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "📅 पसंदीदा डिलीवरी: $prefDate",
+                "📅 डिलीवरी / delivery: $prefDate",
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black87),
               ),
               Container(
@@ -5350,7 +5388,7 @@ Builder(
                 child: Text(
                   isMiniOrder
                       ? "मिनी-बल्क: तय तारीख"
-                      : (isHomeOrder ? "सिंगल होम डिलीवरी" : "बस स्टैंड/मुख्य पॉइंट"),
+                      : (isHomeOrder ? "सिंगल होम डिलीवरी HOD" : "बस स्टैंड/Bus Stop"),
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
@@ -5376,10 +5414,10 @@ Builder(
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("1. बुक", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-              Text("2. पैक", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-              Text("3. रास्ते में", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-              Text("4. डिलीवर", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+              Text("1. बुक/booked", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+              Text("2. पैक/Packed", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+              Text("3. रास्ते में/On Way", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
+              Text("4. डिलीवर/delivered", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
             ],
           ),
         ],
@@ -5409,8 +5447,8 @@ Builder(
                                 },
                                 title: Text(
                                   ord['buyerConfirmedVehicle'] == true
-                                      ? "✅ वाहन नं $vehNo की पुष्टि कर दी है"
-                                      : "🚚 वाहन नं $vehNo की पुष्टि करें (तभी कम्यूटर OTP डाल सकेगा)",
+                                      ? "✅ वाहन नं $vehNo की पुष्टि कर दी है/Vehicle No. Confirmed"
+                                      : "🚚 वाहन नं $vehNo की पुष्टि करें/Veh No. Confirmation is compalsary (तभी कम्यूटर OTP डाल सकेगा)",
                                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                               ),
