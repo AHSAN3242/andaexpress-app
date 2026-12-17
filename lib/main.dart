@@ -167,8 +167,8 @@ String tr(String hi) {
     "घर / दुकान डिलीवरी": {"en": "Home / Shop Delivery", "mr": "घर / दुकान डिलिव्हरी"},
     "Pay After Delivery via UPI (अनुशंसित)": {"en": "Pay After Delivery via UPI (Recommended)", "mr": "डिलिव्हरीनंतर UPI द्वारे पेमेंट (शिफारस केलेले)"},
     "Cash on Delivery (किसान द्वारा स्वीकृत)": {"en": "Cash on Delivery (Approved by Farmer)", "mr": "कॅश ऑन डिलिव्हरी (शेतकऱ्याने मंजूर केलेले)"},
-    "कार्ट में जोड़ें": {"en": "Add to Cart (कार्ट में जोड़ें)", "mr": "Add to Cart (कार्टमध्ये जोडा)"},
-    "अभी खरीदें": {"en": "Buy Now (अभी खरीदें)", "mr": "Buy Now (आत्ताच खरेदी करा)"},
+    "कार्ट में जोड़ें": {"en": "Add to Cart", "mr": "कार्टमध्ये जोडा"},
+    "अभी खरीदें": {"en": "Buy Now", "mr": "आत्ताच खरेदी करा"},
     "अग्रिम जमा कर ऑर्डर बुक करें": {"en": "Advance Deposit & Book Order", "mr": "आगाऊ रक्कम भरून ऑर्डर बुक करा"},
     "खेप तुरंत लाइव करें": {"en": "Publish Batch Live", "mr": "बॅच त्वरित लाइव्ह करा"},
     };
@@ -406,7 +406,7 @@ class _AndaRootState extends State<AndaRoot> {
                             padding: EdgeInsets.only(top: 8),
                             child: Text(
                               "मैंने नो-कैश पॉलिसी, Pay After Delivery via UPI, सटीक नाम मिलान व साइबर फ्रॉड से बचाव के सभी नियम पढ़ लिए हैं, मुझे यह पूरी तरह मान्य हैं।",
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF15803DD)),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
                             ),
                           ),
                         ),
@@ -1257,7 +1257,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                                 Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text("सुरक्षित चेकआउट (UPI Pay After Delivery)", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const Text("भुगतान / check-out (UPI Pay After Delivery)", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ],
               ),
               if (isMiniBulk)
@@ -1267,7 +1267,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                   child: const Text("📦 मिनी-बल्क (ऑटो ₹500 + कम्यूटर ₹230)", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                 ),
               const Divider(),
-              Text("कुल सामग्री: ${_cartItems.length} प्रकार (कुल $totalUnits नग/क्रेट)", style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text("कुल सामग्री/Qty: ${_cartItems.length} प्रकार (कुल $totalUnits नग/क्रेट)", style: const TextStyle(fontWeight: FontWeight.bold)),
             ..._cartItems.asMap().entries.map((entry) {
   final idx = entry.key;
   final ci = entry.value;
@@ -1365,7 +1365,7 @@ if (!isHomeDeliveryEligible && _selectedDeliveryMode == "home") {
                               border: Border.all(color: const Color(0xFFFCD34D)),
                             ),
                             child: const Text(
-                              "🚌 मुख्य पॉइंट पिकअप नियम: छोटे ऑर्डर गांव से आने वाली बस/टैक्सी/कम्यूटर द्वारा तय तारीख पर भेजे जाते हैं। आपको बस स्टैंड या वाहन की बताई गई लोकेशन से माल पिकअप करना होगा, अन्यथा ऑर्डर कैंसिल हो सकता है।",
+                              "🚌 Rules / मुख्य पॉइंट पिकअप नियम: छोटे ऑर्डर गांव से आने वाली बस/टैक्सी/कम्यूटर द्वारा तय तारीख पर भेजे जाते हैं। आपको बस स्टैंड या वाहन की बताई गई लोकेशन से माल पिकअप करना होगा, अन्यथा ऑर्डर कैंसिल हो सकता है।",
                               style: TextStyle(fontSize: 10.5, color: Color(0xFF92400E), fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -1543,7 +1543,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                         if (_selectedDeliveryMode != "self") ...[
                           const SizedBox(height: 4),
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            const Text("✅ सफल डिलीवरी पर वॉलेट में रिफंड:", style: TextStyle(color: Color(0xFF15803D), fontSize: 11, fontWeight: FontWeight.bold)),
+                            const Text("✅ सफल डिलीवरी पर वॉलेट में रिफंड/Refund:", style: TextStyle(color: Color(0xFF15803D), fontSize: 11, fontWeight: FontWeight.bold)),
                             Text("₹${finalOneWayFare.toStringAsFixed(0)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF15803D))),
                           ]),
                         ],
@@ -1557,7 +1557,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                            if (selectedDateIdx == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("⚠️ कृपया पहले पसंदीदा डिलीवरी तारीख चुनें!"),
+                            content: Text("⚠️ कृपया पहले पसंदीदा डिलीवरी तारीख चुनें/choose delivery date!"),
                             backgroundColor: Colors.red,
                           ),
                         );
@@ -1565,7 +1565,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                            }
                       if (_selectedDeliveryMode != "self" && _buyerAddressCtl.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                          content: Text("⚠️ डिलीवरी के लिए बस स्टॉप लैंडमार्क या पता दर्ज करना अनिवार्य है!"),
+                          content: Text("⚠️ डिलीवरी के लिए बस स्टॉप लैंडमार्क या पता दर्ज करना अनिवार्य है/Add is compulsory!"),
                           backgroundColor: Colors.red,
                         ));
                         return;
@@ -1581,7 +1581,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
     final dist = _cartItems.first['dist'] as String;
     final allTags = _cartItems.map((e) => e['allocatedTags'] ?? "").where((t) => t.toString().isNotEmpty).join(" | ");
     final allWeights = _cartItems.map((e) => e['weight'] ?? "").join(", ");
-    final dropAddress = _selectedDeliveryMode == "self" ? "फार्म पिकअप (स्वयं लें)" : _buyerAddressCtl.text.trim();
+    final dropAddress = _selectedDeliveryMode == "self" ? "फार्म पिकअप/Farm pickup by you (स्वयं लें)" : _buyerAddressCtl.text.trim();
 
     // 🔒 किसान का बैंक नाम और UPI सुरक्षित लॉक
     final farmerName = _cartItems.first['farmerName'] ?? firstFarm;
