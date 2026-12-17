@@ -1061,7 +1061,7 @@ _sellerListings = [...globalSellerListings];
               style: const TextStyle(fontSize: 12.5, color: Color(0xFF15803D)),
             ),
           ),
-          Text("+₹${pfee.toStringAsFixed(0)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
+          Text("+₹${pFee.toStringAsFixed(0)}", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF15803D))),
         ],
       ),
       const SizedBox(height: 5),
