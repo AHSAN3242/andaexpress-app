@@ -9,20 +9,31 @@ import 'package:url_launcher/url_launcher.dart';
 class AppRates {
   // 1. प्लेटफॉर्म फीस स्लैब (प्रति बर्ड्स और प्रति कैरेट्स)
   static double getPlatformUnitFee(int qty) {
-    if (qty <= 5) return 15.0;
-    if (qty <= 10) return 10.0;
-    if (qty <= 15) return 7.0;
-    if (qty <= 20) return 6.0;
-    if (qty <= 50) return 4.0;
-    if (qty <= 100) return 3.0;
-    if (qty <= 200) return 2.5;
-    if (qty <= 1000) return 1.0;
-    return 0.50; // 1000 से ऊपर 50 पैसे
+  double oldFee = 0.50; // 1000 से ऊपर 50 पैसे
+  if (qty <= 5) {
+    oldFee = 15.0;
+  } else if (qty <= 10) {
+    oldFee = 10.0;
+  } else if (qty <= 15) {
+    oldFee = 7.0;
+  } else if (qty <= 20) {
+    oldFee = 6.0;
+  } else if (qty <= 50) {
+    oldFee = 4.0;
+  } else if (qty <= 100) {
+    oldFee = 3.0;
+  } else if (qty <= 200) {
+    oldFee = 2.5;
+  } else if (qty <= 1000) {
+    oldFee = 1.0;
   }
+  double quarterFee = oldFee / 4.0;
+  return (quarterFee % 1 <= 0.50) ? quarterFee.floorToDouble() : quarterFee.ceilToDouble();
+}
 
-  static double calculatePlatformFee(int qty) {
-    return qty * getPlatformUnitFee(qty);
-  }
+static double calculatePlatformFee(int qty) {
+  return qty * getPlatformUnitFee(qty);
+}
 
   // 2. कम्यूटर फीस स्लैब (साधारण ऑर्डर 1-20 बर्ड्स/कैरेट्स — एकतरफा भाड़ा)
   static double getCommuterUnitFee(int qty) {
@@ -2199,13 +2210,21 @@ String _homeCatFilter = "सभी";
 ];
 
     double calcPlatformFee(double amount) {
-      if (amount < 100) return 0.0;
-      if (amount <= 1000) return (amount / 1000.0) * 15.0;
-      if (amount <= 3000) return ((amount - 1000.0) / 2000.0) * 25.0;
-      if (amount <= 5000) return ((amount - 3000.0) / 2000.0) * 30.0;
-      if (amount <= 10000) return ((amount - 5000.0) / 5000.0) * 40.0;
-      return 50.0;
-    }
+  double oldFee = 50.0;
+  if (amount < 100) {
+    oldFee = 0.0;
+  } else if (amount <= 1000) {
+    oldFee = (amount / 1000.0) * 15.0;
+  } else if (amount <= 3000) {
+    oldFee = ((amount - 1000.0) / 2000.0) * 23.0;
+  } else if (amount <= 5000) {
+    oldFee = ((amount - 3000.0) / 2000.0) * 30.0;
+  } else if (amount <= 10000) {
+    oldFee = ((amount - 5000.0) / 5000.0) * 40.0;
+  }
+  double quarterFee = oldFee / 4.0;
+  return (quarterFee % 1 <= 0.50) ? quarterFee.floorToDouble() : quarterFee.ceilToDouble();
+}
           
     double calcDeliveryCharge(Map item, int distanceKm, int qty, bool isSelfPickup) {
       if (isSelfPickup) return 0.0;
