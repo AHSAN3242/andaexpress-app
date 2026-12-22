@@ -1584,7 +1584,8 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
 
                           Navigator.pop(ctx);
     final orderId = 'AND-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
-    final otp = (1000 + Random().nextInt(9000)).toString();
+    const _codeLetters = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // I aur O hata diye taaki 1/0 se confusion na ho
+final otp = "${100 + Random().nextInt(900)}${_codeLetters[Random().nextInt(_codeLetters.length)]}";
     final productSummary = _cartItems.map((e) => "${e['item']} (${e['qty']} ${e['unitType']})").join(", ");
     final firstFarm = _cartItems.first['farm'] as String;
     final firstFarmAddress = _cartItems.first['farmAddress'] as String;
@@ -1639,7 +1640,7 @@ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
     });
 
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text("ऑर्डर $orderId बुक! किसान को ₹${codPayToFarmer.toStringAsFixed(0)} देय। OTP: $otp"),
+                        content: Text("ऑर्डर $orderId बुक! किसान को ₹${codPayToFarmer.toStringAsFixed(0)} देय। Delivery Code: $otp"),
                         duration: const Duration(seconds: 4),
                       ));
                     },
@@ -6346,10 +6347,11 @@ Builder(
               Expanded(
                 child: TextField(
                   controller: otpCtrl,
-                  keyboardType: TextInputType.number,
+                  keyboardType: TextInputType.text,
+textCapitalization: TextCapitalization.characters,                
                   maxLength: 4,
                   decoration: const InputDecoration(
-                    hintText: "ग्राहक का 4-अंक OTP डालें",
+                    hintText: "ग्राहक का 4-अक्षर कोड डालें",
                     counterText: "",
                     isDense: true,
                     border: OutlineInputBorder(),
@@ -6362,7 +6364,7 @@ Builder(
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white),
                 onPressed: () {
-                  if (otpCtrl.text.trim() == vcode) {
+                  if (otpCtrl.text.trim().toUpperCase() == vcode.toUpperCase()) {              
                     setState(() {
                       ord['status'] = 'delivered';
                     });
@@ -7002,7 +7004,7 @@ setState(() {});
                                       Text(
   !isFarmerPaymentNotified
       ? "🔒 पहले ऊपर हरा WhatsApp बटन दबाकर किसान को पेमेंट अलर्ट भेजें, तभी OTP बॉक्स खुलेगा"
-      : "✅ पेमेंट अलर्ट भेजा गया! अब ग्राहक से 4-अंकों का OTP कोड लें:",
+      : "✅ पेमेंट अलर्ट भेजा गया! अब ग्राहक से 4-अंकों का डिलीवरी कोड लें:",
   style: TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.bold,
@@ -7013,7 +7015,8 @@ setState(() {});
                                       TextField(
                                         controller: cCtrl,
                                         enabled: isFarmerPaymentNotified,
-                                        keyboardType: TextInputType.number,
+                                        keyboardType: TextInputType.text,
+textCapitalization: TextCapitalization.characters,
                                         maxLength: 4,
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, letterSpacing: 6),
@@ -7039,7 +7042,7 @@ setState(() {});
                                     onPressed: !isFarmerPaymentNotified
                                         ? null
                                         : () {
-                                            if (cCtrl.text.trim() == vcode) {
+                                            if (cCtrl.text.trim().toUpperCase() == vcode.toUpperCase()) {
                                               Navigator.pop(dCtx);
                                               setState(() {
                                                 ord['status'] = 'delivered';
