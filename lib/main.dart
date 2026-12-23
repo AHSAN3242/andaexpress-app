@@ -5738,6 +5738,26 @@ Builder(
                           ),
                         ),
                       ],
+                       if (ord['sent15MinAlert'] == true) ...[
+  const SizedBox(height: 6),
+  Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(
+      color: const Color(0xFFDCFCE7),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFF16A34A)),
+    ),
+    child: const Text(
+      "🔔 कम्यूटर लगभग 15 मिनट में आपके डिलीवरी पॉइंट पर पहुँच रहे हैं! कृपया अपना मोबाइल व डिलीवरी कोड तैयार रखें।",
+      style: TextStyle(
+        fontSize: 11.5,
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF15803D),
+      ),
+    ),
+  ),
+],
                           // लाइव 4-स्टेप ट्रैकिंग व डिलीवरी तारीख बॉक्स
                       Builder(
                         builder: (_) {
