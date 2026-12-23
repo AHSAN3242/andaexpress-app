@@ -5686,7 +5686,7 @@ Builder(
   spacing: 8,
   runSpacing: 6,
   children: [
-                            Text("${ord['product']}", style: const TextStyle(fontWeight: FontWeight.bold, ...)),
+                            Text("${ord['product']}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                                                     Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
