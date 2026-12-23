@@ -5470,7 +5470,7 @@ Builder(
                                 title: Text(
                                   ord['buyerConfirmedVehicle'] == true
                                       ? "✅ वाहन नं $vehNo की पुष्टि कर दी है/Vehicle No. Confirmed"
-                                      : "🚚 वाहन नं $vehNo की पुष्टि करें/Veh No. Confirmation is compalsary (तभी कम्यूटर OTP डाल सकेगा)",
+                                      : "🚚 वाहन नं $vehNo की पुष्टि करें/Veh No. Confirmation is compalsary (तभी कम्यूटर delivery code डाल सकेगा)",
                                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -5668,7 +5668,7 @@ Builder(
                   if (st == "in_transit") stText = "कम्यूटर रास्ते में है 🚚";
                   if (st == "delivered") stText = (ord['farmerPaymentVerified'] == true)
     ? "डिलीवर पूर्ण व किसान पेमेंट सत्यापित ✅ (₹$refundAmt वॉलेट में रिफंड)"
-    : "OTP सत्यापित • किसान पेमेंट पुष्टि की प्रतीक्षा ⏳ (₹$refundAmt रिफंड)";
+    : "Delivery code सत्यापित • किसान पेमेंट पुष्टि की प्रतीक्षा ⏳ (₹$refundAmt रिफंड)";
                   if (st == "returned_bus") stText = "अनुपस्थिति: माल वापस गाँव रवाना • 0% फ़ीस कटी (₹20 वापस) 🚌";
                   if (st == "rejected_by_buyer") stText = "गलत माल रिजेक्ट: आपको 100% रिफंड मिलेगा ⚠️";
 
@@ -6324,13 +6324,13 @@ Builder(
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white),
               icon: const Icon(Icons.verified, size: 18),
-              label: const Text("✅ पेमेंट मिल गया (ग्राहक का OTP अनलॉक करें)", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              label: const Text("✅ पेमेंट मिल गया (ग्राहक का delivery code अनलॉक करें)", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               onPressed: () {
                 setState(() {
                   ord['farmerPaymentVerified'] = true;
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("✅ पेमेंट सत्यापित! ग्राहक को OTP मिल गया है, अब OTP डालकर ऑर्डर पूरा करें।")),
+                  const SnackBar(content: Text("✅ पेमेंट सत्यापित! ग्राहक को कोड मिल गया है, अब code डालकर ऑर्डर पूरा करें।")),
                 );
               },
             ),
@@ -6374,11 +6374,11 @@ textCapitalization: TextCapitalization.characters,
                       ord['status'] = 'delivered';
                     });
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("🎉 OTP सत्यापित! ऑर्डर सफलतापूर्वक डिलीवर व पूर्ण हो गया।")),
+                      const SnackBar(content: Text("🎉 code सत्यापित! ऑर्डर सफलतापूर्वक डिलीवर व पूर्ण हो गया।")),
                     );
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("❌ गलत OTP! कृपया ग्राहक की स्क्रीन पर दिख रहा OTP डालें।")),
+                      const SnackBar(content: Text("❌ गलत code! कृपया ग्राहक की स्क्रीन पर दिख रहा code डालें।")),
                     );
                   }
                 },
@@ -6869,7 +6869,7 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                                   children: [
                                     Icon(Icons.verified_user, color: Colors.green),
                                     SizedBox(width: 8),
-                                    Text("वाहन व OTP सत्यापन", style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                                    Text("वाहन व code सत्यापन", style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                                   ],
                                 ),
                                 content: SingleChildScrollView(
@@ -7008,7 +7008,7 @@ setState(() {});
                                       const Divider(),
                                       Text(
   !isFarmerPaymentNotified
-      ? "🔒 पहले ऊपर हरा WhatsApp बटन दबाकर किसान को पेमेंट अलर्ट भेजें, तभी OTP बॉक्स खुलेगा"
+      ? "🔒 पहले ऊपर हरा WhatsApp बटन दबाकर किसान को पेमेंट अलर्ट भेजें, तभी delivery code वाला बॉक्स खुलेगा"
       : "✅ पेमेंट अलर्ट भेजा गया! अब ग्राहक से 4-अंकों का डिलीवरी कोड लें:",
   style: TextStyle(
     fontSize: 11,
@@ -7064,7 +7064,7 @@ textCapitalization: TextCapitalization.characters,
                                                 SnackBar(
                                                   backgroundColor: const Color(0xFF15803D),
                                                   content: Text(
-                                                    "✅ वाहन ($recordedVeh) व OTP सत्यापित! डिलीवरी पूर्ण हुई।",
+                                                    "✅ वाहन ($recordedVeh) व code सत्यापित! डिलीवरी पूर्ण हुई।",
                                                   ),
                                                 ),
                                               );
