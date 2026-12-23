@@ -5289,29 +5289,28 @@ final String dropAddr = cPickupLoc.isNotEmpty ? cPickupLoc : rawDropAddr;
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(prodName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: otpUnlocked ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  otpUnlocked ? "OTP: $otpCode" : "🔒 पेमेंट पुष्टि बाकी/payment confirmation is pending",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11.5,
-                                    color: otpUnlocked ? const Color(0xFF15803D) : const Color(0xFFB45309),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          Text(
+  prodName,
+  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+),
+const SizedBox(height: 6),
+Container(
+  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+  decoration: BoxDecoration(
+    color: otpUnlocked ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+    borderRadius: BorderRadius.circular(8),
+  ),
+  child: Text(
+    otpUnlocked
+        ? "Code: $otpCode"
+        : "🔒 पेमेंट पुष्टि बाकी/payment confirmation is pending",
+    style: TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 11.5,
+      color: otpUnlocked ? const Color(0xFF15803D) : const Color(0xFFB45309),
+    ),
+  ),
+),
                           const SizedBox(height: 6),
                           Text(
                             "ऑर्डर/order #$ordId • स्थिति/status: ${st == 'delivered' ? '✅ डिलीवर पूर्ण/del complete' : (st == 'in_transit' ? '🚚 रास्ते में/on way' : '📦 पैक/packed')}",
