@@ -968,8 +968,10 @@ _sellerListings = [...globalSellerListings];
           }
 
           return AlertDialog(
+  scrollable: true,
             title: Text(product["item"] as String, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            content: Column(
+            content: SingleChildScrollView(
+  child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text("फार्म: ${product['farm']}", style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
@@ -1110,6 +1112,7 @@ _sellerListings = [...globalSellerListings];
                         },
                       ),
               ],
+            ),
             ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(dCtx), child: Text(tr("रद्द करें"))),
@@ -5677,10 +5680,13 @@ Builder(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(child: Text("${ord['product']}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                          Wrap(
+  alignment: WrapAlignment.spaceBetween,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  spacing: 8,
+  runSpacing: 6,
+  children: [
+                            Text("${ord['product']}", style: const TextStyle(fontWeight: FontWeight.bold, ...)),
                                                     Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
@@ -5688,7 +5694,7 @@ Builder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          (isSelf || ord['farmerPaymentVerified'] == true) ? "OTP: ${ord['otp']}" : "OTP: 🔒 पेमेंट पुष्टि बाकी",
+                          (isSelf || ord['farmerPaymentVerified'] == true) ? "Code: ${ord['deliveryCode'] ?? ord['otp']}" : "Code: 🔒 पेमेंट पुष्टि बाकी",
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 11.5,
@@ -5849,7 +5855,7 @@ Builder(
                                   },
                             title: Text(
                               (ord['buyerConfirmedVehicle'] == true)
-                                  ? "✅ वाहन नं: ${ord['vehicleNo']} — आपने वाहन की पुष्टि कर दी है (अब कम्यूटर OTP डाल सकता है)"
+                                  ? "✅ वाहन नं: ${ord['vehicleNo']} — आपने वाहन की पुष्टि कर दी है (अब कम्यूटर delivery code डाल सकता है)"
                                   : "🚚 वाहन नं: ${ord['vehicleNo']} — इस वाहन से आपका ऑर्डर आ रहा है। वाहन नंबर की पुष्टि करना अनिवार्य है बॉक्स टिक करे, इसमें आपका ही फ़ायदा है!",
                               style: TextStyle(
                                 fontSize: 11,
