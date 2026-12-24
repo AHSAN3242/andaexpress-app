@@ -3779,7 +3779,7 @@ if (isClothing || isBag) ...[
     ),
   ),
 ],
-),
+                              
                               const SizedBox(height: 8),
                               TextField(
                                 controller: descCtl,
