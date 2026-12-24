@@ -3171,7 +3171,7 @@ if (chosenSize.isNotEmpty && item["sizeStockMap"] is Map && (item["sizeStockMap"
                 final weightCtl = TextEditingController(text: "1");
                 final descCtl = TextEditingController();
 final stockCtl = TextEditingController(text: "1");
-  String selBagType = "स्कूल बैग (School Bag)";
+String selBagType = "स्कूल बैग (School Bag)";
 final bagSizeCtl = TextEditingController();
 final bagQtyCtl = TextEditingController(text: "1");
 final colorCtl = TextEditingController();
@@ -3192,13 +3192,13 @@ final colorCtl = TextEditingController();
                     builder: (sCtx2, setSheetState) {
                       final bool strictLiveCamera =
                           selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड");
-                       final bool isClothing = selCat.contains("क्लोथ") || selCat.toLowerCase().contains("cloth");
-                      final bool needsExpiry =
-                        final bool isBag = selCat.toLowerCase().contains("bag") || selCat.contains("बैग");
-                      selCat.contains("फ़्रूट्स") ||
-                          selCat.contains("फ़ूड") ||
-                          selCat.contains("ब्यूटी") ||
-                          selCat.contains("इलेक्ट्रॉनिक्स");
+                       final bool isClothing = selCat.contains("क्लॉथ") || selCat.toLowerCase().contains("cloth");
+final bool isBag = selCat.toLowerCase().contains("bag") || selCat.contains("बैग");
+final bool needsExpiry =
+    selCat.contains("फ्रूट्स") ||
+    selCat.contains("फूड") ||
+    selCat.contains("ब्यूटी") ||
+    selCat.contains("इलेक्ट्रॉनिक्स");
 
                       return Padding(
                         padding: EdgeInsets.only(
