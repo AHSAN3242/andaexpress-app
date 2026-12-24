@@ -2213,22 +2213,23 @@ String _homeCatFilter = "सभी";
   "📦 Other",
 ];
 
-    double calcPlatformFee(double amount) {
-  double oldFee = 50.0;
-  if (amount < 100) {
-    oldFee = 0.0;
-  } else if (amount <= 1000) {
-    oldFee = (amount / 1000.0) * 15.0;
-  } else if (amount <= 3000) {
-    oldFee = ((amount - 1000.0) / 2000.0) * 23.0;
-  } else if (amount <= 5000) {
-    oldFee = ((amount - 3000.0) / 2000.0) * 30.0;
-  } else if (amount <= 10000) {
-    oldFee = ((amount - 5000.0) / 5000.0) * 40.0;
+      double calcPlatformFee(double amount) {
+    if (amount <= 100) return 0.0;
+    if (amount <= 500) return 5.0;
+    if (amount <= 600) return 6.0;
+    if (amount <= 700) return 7.0;
+    if (amount <= 800) return 8.0;
+    if (amount <= 900) return 9.0;
+    if (amount <= 2000) return 10.0;
+    if (amount <= 3000) return 15.0;
+    if (amount <= 4000) return 20.0;
+    if (amount <= 5000) return 25.0;
+    if (amount <= 6000) return 30.0;
+    if (amount <= 7000) return 35.0;
+    if (amount <= 10000) return 40.0;
+    final int extraSlabs = ((amount - 10000) / 10000).ceil();
+    return 40.0 + (extraSlabs * 10.0);
   }
-  double quarterFee = oldFee / 4.0;
-  return (quarterFee % 1 <= 0.50) ? quarterFee.floorToDouble() : quarterFee.ceilToDouble();
-}
           
     double calcDeliveryCharge(Map item, int distanceKm, int qty, bool isSelfPickup) {
       if (isSelfPickup) return 0.0;
