@@ -2485,7 +2485,7 @@ String _homeCatFilter = "सभी";
                 final matchCat = mpCat == "सभी" || cat == mpCat;
                 final matchCond = mpCondition == "ALL" || cond == mpCondition;
 
-                return matchSearch && matchCat && matchCond;&& ((item["stock"] ?? 1) as int) > 0
+                return matchSearch && matchCat && matchCond && ((item["stock"] ?? 1) as int) > 0;
               }).toList();
 
               // स्टेप 2: पूरा विज्ञापन पेज (मल्टी-इमेज गैलरी + दुकान पता + साइज़/एक्सपायरी + लाइव बिल)
@@ -3084,18 +3084,18 @@ final bool isPerishable = catLow.contains("fruit") || catLow.contains("फल") 
                                     }
                                     Navigator.pop(adCtx2);
                                     setState(() {
-                                      _cartItems.add({
-                                       item["stock"] = ((item["stock"] ?? 1) as int) - qty;
-                                        "items": "${item['title']} (${(isSelfPickup == true) ? 'Self-Pickup' : '$selectedDist km'})",
-                                        "price": grandTotal.round(),
-                                        "qty": 1,
-                                        "cat": item["category"],
-                                        "deliverySlot": isPerishable ? "$selectedDayLabel • $selectedSlotLabel" : "Standard",
-                                        "payMode": buyerPayMode,
-                                        "settlement": "Admin Escrow -> Seller: ₹${itemTotal.toStringAsFixed(0)}, Delivery: ₹${dCharge.toStringAsFixed(0)}, Fee: ₹${pFee.toStringAsFixed(2)}",
-                                      });
-                                    });
-                                    _showCheckout();
+  _cartItems.add({
+    "items": "${item['title']} (${(isSelfPickup == true) ? 'Self-Pickup' : '$selectedDist km'})",
+    "price": grandTotal.round(),
+    "qty": 1,
+    "cat": item["category"],
+    "deliverySlot": isPerishable ? "$selectedDayLabel • $selectedSlotLabel" : "Standard",
+    "payMode": buyerPayMode,
+    "settlement": "Admin Escrow -> Seller: ₹${itemTotal.toStringAsFixed(0)}, Delivery: ₹${dCharge.toStringAsFixed(0)}",
+  });
+  item["stock"] = ((item["stock"] ?? 1) as int) - qty;
+});
+_showCheckout();
                                   },
                                 ),
                               ),
@@ -3142,7 +3142,8 @@ final bool isPerishable = catLow.contains("fruit") || catLow.contains("फल") 
                 final mrpCtl = TextEditingController();
                 final weightCtl = TextEditingController(text: "1");
                 final descCtl = TextEditingController();
-
+final stockCtl = TextEditingController(text: "1");
+                
                 final r10Ctl = TextEditingController(text: "150");
                 final r20Ctl = TextEditingController(text: "250");
                 final r30Ctl = TextEditingController(text: "350");
