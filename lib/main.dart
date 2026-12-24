@@ -2485,7 +2485,7 @@ String _homeCatFilter = "सभी";
                 final matchCat = mpCat == "सभी" || cat == mpCat;
                 final matchCond = mpCondition == "ALL" || cond == mpCondition;
 
-                return matchSearch && matchCat && matchCond;
+                return matchSearch && matchCat && matchCond;&& ((item["stock"] ?? 1) as int) > 0
               }).toList();
 
               // स्टेप 2: पूरा विज्ञापन पेज (मल्टी-इमेज गैलरी + दुकान पता + साइज़/एक्सपायरी + लाइव बिल)
@@ -2493,7 +2493,11 @@ String _homeCatFilter = "सभी";
                 final bool isNew = item["condition"] == "NEW";
                 final String cat = (item["category"] ?? "").toString();
                 final String pType = (item["parcelType"] ?? "small_1kg").toString();
-                final bool isPerishable = cat.contains("फ़्रूट्स") || cat.contains("फ़ूड");
+                final String catLow = cat.toLowerCase();
+final String titleLow = (item["title"] ?? "").toString().toLowerCase();
+final bool isPerishable = catLow.contains("fruit") || catLow.contains("फल") ||
+    catLow.contains("food") || catLow.contains("dish") || catLow.contains("sweet") ||
+    titleLow.contains("sweet") || titleLow.contains("मिठाई") || titleLow.contains("biryani");
                 final bool isSellerCustom = pType == "seller_custom";
 
                 final List rawImgs = (item["imagePaths"] is List) ? item["imagePaths"] : [];
@@ -3081,6 +3085,7 @@ String _homeCatFilter = "सभी";
                                     Navigator.pop(adCtx2);
                                     setState(() {
                                       _cartItems.add({
+                                       item["stock"] = ((item["stock"] ?? 1) as int) - qty;
                                         "items": "${item['title']} (${(isSelfPickup == true) ? 'Self-Pickup' : '$selectedDist km'})",
                                         "price": grandTotal.round(),
                                         "qty": 1,
@@ -3154,7 +3159,7 @@ String _homeCatFilter = "सभी";
                     builder: (sCtx2, setSheetState) {
                       final bool strictLiveCamera =
                           selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड");
-                       final bool isClothing = selCat.contains("क्लॉथ");
+                       final bool isClothing = selCat.contains("क्लोथ") || selCat.toLowerCase().contains("cloth");
                       final bool needsExpiry =
                           selCat.contains("फ़्रूट्स") ||
                           selCat.contains("फ़ूड") ||
@@ -3522,27 +3527,57 @@ String _homeCatFilter = "सभी";
                                       const Text("📏 उपलब्ध साइज़ / नंबर पर टिक लगाएं:",
                                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF9F2089))),
                                       const SizedBox(height: 6),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 6,
-                                        children: allClothSizes.map((sz) {
-                                          final bool isTicked = sizeQtyControllers.containsKey(sz);
-                                          return FilterChip(
-                                            label: Text(sz, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: isTicked ? Colors.white : Colors.black87)),
-                                            selected: isTicked,
-                                            selectedColor: const Color(0xFF15803D),
-                                            onSelected: (checked) {
-                                              setSheetState(() {
-                                                if (checked) {
-                                                  sizeQtyControllers[sz] = TextEditingController(text: "1");
-                                                } else {
-                                                  sizeQtyControllers.remove(sz);
-                                                }
-                                              });
-                                            },
-                                          );
-                                        }).toList(),
-                                      ),
+                                      const Text("Adults (वयस्क साइज़):", style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+Wrap(
+  spacing: 6,
+  runSpacing: 6,
+  children: ["XS", "S", "M", "L", "XL", "XXL", "XXXL", "Free Size"].map((sz) {
+    final String key = "Adult $sz";
+    final bool isTicked = sizeQtyControllers.containsKey(key);
+    return FilterChip(
+      label: Text(sz, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+      selected: isTicked,
+      selectedColor: const Color(0xFF15803D),
+      onSelected: (checked) {
+        setSheetState(() {
+          if (checked) {
+            sizeQtyControllers[key] = TextEditingController(text: "1");
+          } else {
+            sizeQtyControllers.remove(key);
+          }
+        });
+      },
+    );
+  }).toList(),
+),
+const SizedBox(height: 8),
+const Text("Kids (बच्चों की साइज़ - 0 से 15 साल):", style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+Wrap(
+  spacing: 6,
+  runSpacing: 6,
+  children: [
+    "0-6M", "6-12M", "1-2Y", "2-3Y", "3-4Y", "4-5Y",
+    "5-6Y", "6-7Y", "7-8Y", "8-9Y", "9-10Y", "10-11Y",
+    "11-12Y", "12-13Y", "13-14Y", "14-15Y"
+  ].map((sz) {
+    final String key = "Kids $sz";
+    final bool isTicked = sizeQtyControllers.containsKey(key);
+    return FilterChip(
+      label: Text(sz, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+      selected: isTicked,
+      selectedColor: const Color(0xFF15803D),
+      onSelected: (checked) {
+        setSheetState(() {
+          if (checked) {
+            sizeQtyControllers[key] = TextEditingController(text: "1");
+          } else {
+            sizeQtyControllers.remove(key);
+          }
+        });
+      },
+    );
+  }).toList(),
+),
                                       if (sizeQtyControllers.isNotEmpty) ...[
                                         const SizedBox(height: 8),
                                         const Text("📦 टिक की गई साइज़ के उपलब्ध पीस लिखें:",
@@ -3632,6 +3667,16 @@ String _homeCatFilter = "सभी";
                                   ),
                                 ],
                               ),
+                             const SizedBox(height: 8),
+TextField(
+  controller: stockCtl,
+  keyboardType: TextInputType.number,
+  decoration: const InputDecoration(
+    labelText: "उपलब्ध स्टॉक / कुल पीस (Available Stock) *",
+    border: OutlineInputBorder(),
+    isDense: true,
+  ),
+),
                               const SizedBox(height: 8),
                               TextField(
                                 controller: descCtl,
@@ -3729,7 +3774,8 @@ String _homeCatFilter = "सभी";
                                         "shopName": shopNameCtl.text.trim(),
                                         "location": locCtl.text.trim(),
                                         "clothSize": formattedSizes,
-                                        "isReturnable": isReturnable,
+                                       "stock": int.tryParse(stockCtl.text.trim()) ?? 1,
+                                         "isReturnable": isReturnable,
                                         "allowHomeDelivery": allowHomeDelivery,
                                         "allowDirectPickup": allowDirectPickup,
                                         "allowCod": allowCod,
