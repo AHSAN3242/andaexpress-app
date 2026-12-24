@@ -2211,7 +2211,8 @@ String _homeCatFilter = "सभी";
   "💄 Beauty Products",
   "👕 Clothes",
   "📦 Other",
-];
+  "🎒 Bags",
+    ];
 
       double calcPlatformFee(double amount) {
     if (amount <= 100) return 0.0;
@@ -2522,6 +2523,8 @@ final bool isPerishable = catLow.contains("fruit") || catLow.contains("फल") 
                 String selectedSlotLabel = "";
                 final bool sellerAllowsCod = item["allowCod"] == true;
                 String buyerPayMode = "";
+                String chosenSize = "";
+String chosenColor = "";
                 showModalBottomSheet(
                   context: ctx,
                   isScrollControlled: true,
@@ -2693,20 +2696,41 @@ final bool isPerishable = catLow.contains("fruit") || catLow.contains("फल") 
                               ),
 
                               // कपड़ों की साइज़ / नंबर बैज
-                              if ((item["clothSize"] ?? "").toString().isNotEmpty) ...[
-                                const SizedBox(height: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF3E8FF),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    "📏 उपलब्ध साइज़ / नंबर: ${item['clothSize']}",
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF9F2089)),
-                                  ),
-                                ),
-                              ],
+                              if (item["sizeStockMap"] is Map && (item["sizeStockMap"] as Map).isNotEmpty) ...[
+  const SizedBox(height: 8),
+  const Text("साइज़ चुनें (Select Size) *", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+  Wrap(
+    spacing: 6,
+    children: (item["sizeStockMap"] as Map).entries.where((e) => (e.value as int) > 0).map((e) {
+      final String sz = e.key.toString();
+      final int qtyLeft = e.value as int;
+      return ChoiceChip(
+        label: Text("$sz ($qtyLeft बाकी)", style: const TextStyle(fontSize: 11)),
+        selected: chosenSize == sz,
+        onSelected: (_) => setAdState(() => chosenSize = sz),
+      );
+    }).toList(),
+  ),
+],
+if ((item["bagSize"] ?? "").toString().isNotEmpty) ...[
+  const SizedBox(height: 6),
+  Text("🎒 ${item["bagType"]} • साइज़: ${item["bagSize"]}", style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+],
+if ((item["colors"] ?? "").toString().trim().isNotEmpty) ...[
+  const SizedBox(height: 8),
+  const Text("कलर चुनें (Select Color) *", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+  Wrap(
+    spacing: 6,
+    children: item["colors"].toString().split(",").map((c) => c.trim()).where((c) => c.isNotEmpty).map((col) {
+      return ChoiceChip(
+        label: Text(col, style: const TextStyle(fontSize: 11)),
+        selected: chosenColor == col,
+        onSelected: (_) => setAdState(() => chosenColor = col),
+      );
+    }).toList(),
+  ),
+],
+
 
                               // एक्सपायरी / वारंटी डेट बैज
                               if ((item["expiryDate"] ?? "").toString().isNotEmpty) ...[
@@ -3095,7 +3119,11 @@ final bool isPerishable = catLow.contains("fruit") || catLow.contains("फल") 
   });
   item["stock"] = ((item["stock"] ?? 1) as int) - qty;
 });
-_showCheckout();
+if (chosenSize.isNotEmpty && item["sizeStockMap"] is Map && (item["sizeStockMap"] as Map).containsKey(chosenSize)) {
+  final int oldQ = (item["sizeStockMap"][chosenSize] ?? 1) as int;
+  item["sizeStockMap"][chosenSize] = (oldQ - qty) < 0 ? 0 : (oldQ - qty);
+}
+                                                                      _showCheckout();
                                   },
                                 ),
                               ),
@@ -3143,6 +3171,10 @@ _showCheckout();
                 final weightCtl = TextEditingController(text: "1");
                 final descCtl = TextEditingController();
 final stockCtl = TextEditingController(text: "1");
+  String selBagType = "स्कूल बैग (School Bag)";
+final bagSizeCtl = TextEditingController();
+final bagQtyCtl = TextEditingController(text: "1");
+final colorCtl = TextEditingController();
                 
                 final r10Ctl = TextEditingController(text: "150");
                 final r20Ctl = TextEditingController(text: "250");
@@ -3162,7 +3194,8 @@ final stockCtl = TextEditingController(text: "1");
                           selCat.contains("फ़्रूट्स") || selCat.contains("फ़ूड");
                        final bool isClothing = selCat.contains("क्लोथ") || selCat.toLowerCase().contains("cloth");
                       final bool needsExpiry =
-                          selCat.contains("फ़्रूट्स") ||
+                        final bool isBag = selCat.toLowerCase().contains("bag") || selCat.contains("बैग");
+                      selCat.contains("फ़्रूट्स") ||
                           selCat.contains("फ़ूड") ||
                           selCat.contains("ब्यूटी") ||
                           selCat.contains("इलेक्ट्रॉनिक्स");
@@ -3607,7 +3640,73 @@ Wrap(
                                   ),
                                 ),
                               ],
-
+if (isBag) ...[
+  const SizedBox(height: 8),
+  Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF8FAFC),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Colors.grey.shade300),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text("🎒 बैग की जानकारी (Bag Details):", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<String>(
+          value: selBagType,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: "बैग का प्रकार चुनें *",
+            border: OutlineInputBorder(),
+            isDense: true,
+          ),
+          items: const [
+            "स्कूल बैग (School Bag)",
+            "ट्रैवलिंग बैग (Travelling Bag)",
+            "लगेज बैग (Luggage Bag)",
+            "लेडीज़ पर्स / शोल्डर बैग (Ladies Purse)",
+            "हैंड बैग (Hand Bag)",
+            "अन्य बैग (Other)",
+          ].map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
+          onChanged: (v) => setSheetState(() => selBagType = v!),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: bagSizeCtl,
+          decoration: const InputDecoration(
+            labelText: "बैग की साइज़ (जैसे: 18 x 12 इंच) *",
+            border: OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: bagQtyCtl,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: "उपलब्ध क्वांटिटी / स्टॉक *",
+            border: OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+      ],
+    ),
+  ),
+],
+if (isClothing || isBag) ...[
+  const SizedBox(height: 8),
+  TextField(
+    controller: colorCtl,
+    decoration: const InputDecoration(
+      labelText: "उपलब्ध कलर / रंग (जैसे: काला, लाल, नीला) *",
+      border: OutlineInputBorder(),
+      isDense: true,
+    ),
+  ),
+],
+                              
                               // फ़ूड, फ़्रूट्स, ब्यूटी व इलेक्ट्रॉनिक्स में एक्सपायरी / वारंटी डेट
                               if (needsExpiry) ...[
                                 const SizedBox(height: 8),
@@ -3668,15 +3767,18 @@ Wrap(
                                   ),
                                 ],
                               ),
-                             const SizedBox(height: 8),
-TextField(
-  controller: stockCtl,
-  keyboardType: TextInputType.number,
-  decoration: const InputDecoration(
-    labelText: "उपलब्ध स्टॉक / कुल पीस (Available Stock) *",
-    border: OutlineInputBorder(),
-    isDense: true,
+                             if (!isClothing && !isBag) ...[
+  const SizedBox(height: 8),
+  TextField(
+    controller: stockCtl,
+    keyboardType: TextInputType.number,
+    decoration: const InputDecoration(
+      labelText: "उपलब्ध स्टॉक / कुल पीस (Available Stock) *",
+      border: OutlineInputBorder(),
+      isDense: true,
+    ),
   ),
+],
 ),
                               const SizedBox(height: 8),
                               TextField(
@@ -3775,7 +3877,15 @@ TextField(
                                         "shopName": shopNameCtl.text.trim(),
                                         "location": locCtl.text.trim(),
                                         "clothSize": formattedSizes,
-                                       "stock": int.tryParse(stockCtl.text.trim()) ?? 1,
+                                       "bagType": isBag ? selBagType : "",
+"bagSize": isBag ? bagSizeCtl.text.trim() : "",
+"colors": colorCtl.text.trim(),
+"sizeStockMap": isClothing ? sizeQtyControllers.map((k, v) => MapEntry(k, int.tryParse(v.text.trim()) ?? 1)) : {},
+"stock": isBag
+    ? (int.tryParse(bagQtyCtl.text.trim()) ?? 1)
+    : (isClothing
+        ? sizeQtyControllers.values.fold<int>(0, (sum, c) => sum + (int.tryParse(c.text.trim()) ?? 0))
+        : (int.tryParse(stockCtl.text.trim()) ?? 1)),
                                          "isReturnable": isReturnable,
                                         "allowHomeDelivery": allowHomeDelivery,
                                         "allowDirectPickup": allowDirectPickup,
@@ -5786,7 +5896,39 @@ Builder(
                           ),
                         ),
                       ],
-                       if (ord['sent15MinAlert'] == true) ...[
+                       if (st == "packed_ready" && ord['sent15MinAlert'] != true) ...[
+  const SizedBox(height: 6),
+  Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF7ED),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFFEA580C)),
+    ),
+    child: const Text(
+      "✅ किसान ने आपका ऑर्डर स्वीकार कर लिया है! जल्द ही कम्यूटर पिकअप करेंगे।",
+      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFFC2410C)),
+    ),
+  ),
+],
+if (st == "in_transit" && ord['sent15MinAlert'] != true) ...[
+  const SizedBox(height: 6),
+  Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(
+      color: const Color(0xFFEFF6FF),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFF2563EB)),
+    ),
+    child: const Text(
+      "🚚 कम्यूटर ने आपका ऑर्डर पिकअप कर लिया है और अब रास्ते में हैं! कृपया पिकअप पॉइंट के लिए तैयार रहें।",
+      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
+    ),
+  ),
+],
+if (ord['sent15MinAlert'] == true && st != "delivered") ...[
   const SizedBox(height: 6),
   Container(
     width: double.infinity,
@@ -5798,11 +5940,7 @@ Builder(
     ),
     child: const Text(
       "🔔 कम्यूटर लगभग 15 मिनट में आपके डिलीवरी पॉइंट पर पहुँच रहे हैं! कृपया अपना मोबाइल व डिलीवरी कोड तैयार रखें।",
-      style: TextStyle(
-        fontSize: 11.5,
-        fontWeight: FontWeight.bold,
-        color: Color(0xFF15803D),
-      ),
+      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
     ),
   ),
 ],
@@ -5810,12 +5948,14 @@ Builder(
                       Builder(
                         builder: (_) {
                           final int step = (st == "delivered")
-                              ? 4
-                              : (st == "in_transit")
-                                  ? 3
-                                  : (st == "packed_ready")
-                                      ? 2
-                                      : 1;
+    ? 5
+    : (ord['sent15MinAlert'] == true || st == "near_15min")
+        ? 4
+        : (st == "in_transit")
+            ? 3
+            : (st == "packed_ready")
+                ? 2
+                : 1;
                           final String prefDate = (ord['preferredDate'] ?? 'चुनी गई तारीख पर').toString();
                           final bool isMiniOrder = (ord['isMiniBulk'] == true) || ((ord['pieces'] ?? 0) >= 21);
                           final bool isHomeOrder = ord['mode'] == 'home';
@@ -5859,26 +5999,31 @@ Builder(
                                 ),
                                 const SizedBox(height: 6),
                                 Row(
-                                  children: [
-                                    Expanded(child: Container(height: 4, color: step >= 1 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-                                    const SizedBox(width: 3),
-                                    Expanded(child: Container(height: 4, color: step >= 2 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-                                    const SizedBox(width: 3),
-                                    Expanded(child: Container(height: 4, color: step >= 3 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-                                    const SizedBox(width: 3),
-                                    Expanded(child: Container(height: 4, color: step >= 4 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                const Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text("1. बुक", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-                                    Text("2. पैक", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-                                    Text("3. रास्ते में", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-                                    Text("4. डिलीवर", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-                                  ],
-                                ),
+  children: List.generate(5, (i) {
+    final bool done = (i + 1) <= step;
+    return Expanded(
+      child: Container(
+        height: 6,
+        margin: EdgeInsets.only(right: i < 4 ? 4 : 0),
+        decoration: BoxDecoration(
+          color: done ? const Color(0xFF16A34A) : Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+  }),
+),
+const SizedBox(height: 4),
+const Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    Text("1. बुक", style: TextStyle(fontSize: 9.5)),
+    Text("2. पैक", style: TextStyle(fontSize: 9.5)),
+    Text("3. रास्ते में", style: TextStyle(fontSize: 9.5)),
+    Text("4. 15 मि.", style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold)),
+    Text("5. डिलीवर", style: TextStyle(fontSize: 9.5)),
+  ],
+),
                                 if (!isMiniOrder && !isHomeOrder && !isSelf && st != "delivered" && st != "cancelled") ...[
                                   const SizedBox(height: 5),
                                   const Text(
@@ -6328,7 +6473,7 @@ Builder(
                                               ord['status'] = 'packed_ready';
                                               ord['dispatchMode'] = selectedMode;
                                             });
-                                            final buyerMsg = "Hello! आपका अंडा एक्सप्रेस ऑर्डर #${ord['id']} पैक हो गया है।";
+                                            final buyerMsg = "✅ अंडा एक्सप्रेस अलर्ट (1/3): किसान ने आपका ऑर्डर #${ord['id']} स्वीकार (Accept) कर लिया है और पैकिंग पूरी हो गई है। जल्द ही कम्यूटर इसे पिकअप करेंगे।";
                                             launchWhatsApp(ord['buyerPhone'] as String, buyerMsg);
                                             ScaffoldMessenger.of(context).showSnackBar(
                                               SnackBar(
@@ -6727,7 +6872,7 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                                                           ord['status'] = 'in_transit';
                                                           ord['commuterPickupLoc'] = pLoc;
                                                         });
-                                                        final String bMsg = "📍 *Anda Express पिकअप सूचना:*\nआपका ऑर्डर (${ord['product']}) निकल चुका है और आपकी डिलीवरी इस लोकेशन पर आएगी:\n*$pLoc*\nकृपया समय पर इस स्थान से पिकअप करें।";
+                                                        final String bMsg = "🚚 अंडा एक्सप्रेस अलर्ट (2/3): कम्यूटर ने आपका ऑर्डर #${ord['id']} पिकअप कर लिया है और अब पिकअप लोकेशन: $pLoc के रास्ते में हैं। कृपया समय पर तैयार रहें!";
                                                         launchWhatsApp((ord['buyerPhone'] ?? '').toString(), bMsg);
                                                         ScaffoldMessenger.of(context).showSnackBar(
                                                           const SnackBar(content: Text("✅ पिकअप लोकेशन ग्राहक को भेज दी गई है!")),
@@ -6797,7 +6942,14 @@ final refundAmt = ord["refundAmt"] ?? ord["onewayFare"] ?? 0.0;
                             ord['status'] = 'in_transit';
                             ord['vehicleNo'] = vNum;
                             ord['isVehicleVerified'] = false;
-
+final String bPhoneBulk = (ord['buyerPhone'] ?? ord['phone'] ?? '').toString();
+if (bPhoneBulk.isNotEmpty) {
+  launchWhatsApp(
+    bPhoneBulk,
+    "🚚 अंडा एक्सप्रेस अलर्ट (2/3): आपका मिनी-बल्क ऑर्डर #${ord['id']} पिकअप कर लिया गया है (वाहन नं: $vNum) और अब रास्ते में है। कृपया तैयार रहें!",
+  );
+}
+                                                                      
                             final matchingOrders = AppState.orders.where((o) {
                               final st = o['status'];
                               final oVeh = (o['vehicleNo'] ?? '')
