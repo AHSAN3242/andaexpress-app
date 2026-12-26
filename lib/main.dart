@@ -6089,7 +6089,7 @@ Builder(
     ),
   ),
 ],
-if (st == "in_transit" && ord['sent15MinAlert'] != true) ...[
+
 
                           // लाइव 4-स्टेप ट्रैकिंग व डिलीवरी तारीख बॉक्स
                       Builder(
