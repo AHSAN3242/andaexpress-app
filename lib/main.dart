@@ -2210,9 +2210,9 @@ String _homeCatFilter = "सभी";
   "🌾 Agri Products",
   "💄 Beauty Products",
   "👕 Clothes",
-  "📦 Other",
   "🎒 Bags",
-    ];
+  "📦 Other",
+   ];
 
       double calcPlatformFee(double amount) {
     if (amount <= 100) return 0.0;
@@ -2538,7 +2538,12 @@ String chosenColor = "";
                       final double pFee = calcPlatformFee(itemTotal);
                       final double dCharge = calcDeliveryCharge(item, selectedDist, qty, isSelfPickup == true);
                       final double grandTotal = itemTotal + pFee + dCharge;
-
+final Map displaySizes = (item["sizeStockMap"] is Map && (item["sizeStockMap"] as Map).isNotEmpty)
+    ? (item["sizeStockMap"] as Map)
+    : (item["category"].toString().toLowerCase().contains("cloth") || item["category"].toString().contains("क्लॉथ"))
+        ? {"S": 1, "M": 1, "L": 1, "XL": 1}
+        : {};
+                      
                       final String activeImgPath =
                           allImgs.isNotEmpty ? allImgs[selectedImgIdx].toString() : "";
 
@@ -2696,12 +2701,12 @@ String chosenColor = "";
                               ),
 
                               // कपड़ों की साइज़ / नंबर बैज
-                              if (item["sizeStockMap"] is Map && (item["sizeStockMap"] as Map).isNotEmpty) ...[
+                              if (displaySizes.isNotEmpty) ...[
   const SizedBox(height: 8),
   const Text("साइज़ चुनें (Select Size) *", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
   Wrap(
     spacing: 6,
-    children: (item["sizeStockMap"] as Map).entries.where((e) => (e.value as int) > 0).map((e) {
+    children: displaySizes.entries.where((e) => (e.value as int) > 0).map((e) {
       final String sz = e.key.toString();
       final int qtyLeft = e.value as int;
       return ChoiceChip(
@@ -2712,7 +2717,36 @@ String chosenColor = "";
     }).toList(),
   ),
 ],
-if ((item["bagSize"] ?? "").toString().isNotEmpty) ...[
+if (item["sizeStockMap"] is Map && (item["sizeStockMap"] as Map).isNotEmpty) ...[
+  const SizedBox(height: 6),
+  const Text(
+    "सेलर स्टॉक कंट्रोल (दुकान पर बिकने पर आउट ऑफ स्टॉक करें):",
+    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.grey),
+  ),
+  Wrap(
+    spacing: 6,
+    children: (item["sizeStockMap"] as Map).keys.map((sz) {
+      final int q = (item["sizeStockMap"][sz] ?? 0) as int;
+      return ActionChip(
+        label: Text(
+          q > 0 ? "$sz: $q (Out of Stock करें)" : "$sz: Out of Stock (In Stock करें)",
+          style: TextStyle(
+            fontSize: 10.5,
+            color: q > 0 ? Colors.red.shade800 : Colors.green.shade800,
+          ),
+        ),
+        onPressed: () {
+          setAdState(() {
+            item["sizeStockMap"][sz] = q > 0 ? 0 : 1;
+          });
+          setState(() {});
+        },
+      );
+    }).toList(),
+  ),
+],
+                              
+                              if ((item["bagSize"] ?? "").toString().isNotEmpty) ...[
   const SizedBox(height: 6),
   Text("🎒 ${item["bagType"]} • साइज़: ${item["bagSize"]}", style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
 ],
@@ -3138,8 +3172,9 @@ if (chosenSize.isNotEmpty && item["sizeStockMap"] is Map && (item["sizeStockMap"
 
               // नई लिस्टिंग जोड़ने का फ़ॉर्म (3 अनिवार्य इमेजेस + दुकान नाम/पता + साइज़ + एक्सपायरी डेट)
               void openAddListingSheet() {
+                int sheetTab = 0; // 0 = नई लिस्टिंग, 1 = मेरी लिस्टिंग
                 String selCat = "👕 क्लोथ्स";
-                String selCond = "NEW";
+                String selCond = "";
                 String selParcel = "small_1kg";
                 bool? isReturnable;
                 bool allowHomeDelivery = false;
@@ -3212,7 +3247,34 @@ final bool needsExpiry =
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                            Row(
+  children: [
+    Expanded(
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: sheetTab == 0 ? const Color(0xFF9F2089) : Colors.grey.shade200,
+          foregroundColor: sheetTab == 0 ? Colors.white : Colors.black87,
+        ),
+        onPressed: () => setSheetState(() => sheetTab = 0),
+        child: const Text("➕ नई लिस्टिंग", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+      ),
+    ),
+    const SizedBox(width: 8),
+    Expanded(
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: sheetTab == 1 ? const Color(0xFF15803D) : Colors.grey.shade200,
+          foregroundColor: sheetTab == 1 ? Colors.white : Colors.black87,
+        ),
+        onPressed: () => setSheetState(() => sheetTab = 1),
+        child: const Text("📋 मेरी लिस्टिंग", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+      ),
+    ),
+  ],
+),
+const SizedBox(height: 10),
+if (sheetTab == 0) ...[
+  const Text(
                                 "➕ नया विज्ञापन / प्रोडक्ट लिस्ट करें",
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF9F2089)),
                               ),
@@ -3835,7 +3897,13 @@ if (isClothing || isBag) ...[
                                       );
                                       return;
                                     }
-                                      if (isClothing && sizeQtyControllers.isEmpty) {
+                                    if (!strictLiveCamera && selCond.isEmpty) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text("⚠️ कृपया पहले 'नया (NEW)' या 'पुराना (OLD)' में से एक चुनें")),
+  );
+  return;
+                                    }
+                                    if (isClothing && sizeQtyControllers.isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(content: Text("⚠️ कृपया कम से कम एक कपड़े की साइज़ पर टिक लगाएं")),
                                       );
@@ -3922,7 +3990,116 @@ if (isClothing || isBag) ...[
                                                   child: Text(tr("विज्ञापन लाइव करें"), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                                 ),
                               ),
-                            ],
+                        ],
+if (sheetTab == 1) ...[
+  Builder(
+    builder: (_) {
+      final String mySellerName = (AppState.userProfile["fullName"] ?? "").toString().trim();
+      final List myListings = AppState.marketplaceItems.where((it) {
+        final String sName = (it["shopName"] ?? it["seller"] ?? "").toString().trim();
+        return mySellerName.isEmpty || sName == mySellerName;
+      }).toList();
+
+      if (myListings.isEmpty) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 24),
+          child: Center(
+            child: Text(
+              "अभी आपकी कोई लिस्टिंग मौजूद नहीं है।",
+              style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        children: myListings.map((it) {
+          return Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (it["title"] ?? "").toString(),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "₹${it['price']} • ${it['category']} • स्टॉक: ${it['stock'] ?? 1}",
+                    style: const TextStyle(fontSize: 11.5, color: Colors.black54),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton.icon(
+                        icon: const Icon(Icons.edit, size: 16, color: Colors.blue),
+                        label: const Text("कीमत/स्टॉक बदलें", style: TextStyle(fontSize: 11.5)),
+                        onPressed: () {
+                          final pCtl = TextEditingController(text: (it["price"] ?? "").toString());
+                          final sCtl = TextEditingController(text: (it["stock"] ?? 1).toString());
+                          showDialog(
+                            context: sCtx2,
+                            builder: (dCtx) => AlertDialog(
+                              title: const Text("लिस्टिंग एडिट करें", style: TextStyle(fontSize: 15)),
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  TextField(
+                                    controller: pCtl,
+                                    keyboardType: TextInputType.number,
+                                    decoration: const InputDecoration(labelText: "नई कीमत (₹)"),
+                                  ),
+                                  TextField(
+                                    controller: sCtl,
+                                    keyboardType: TextInputType.number,
+                                    decoration: const InputDecoration(labelText: "उपलब्ध स्टॉक"),
+                                  ),
+                                ],
+                              ),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text("रद्द करें")),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    setSheetState(() {
+                                      it["price"] = int.tryParse(pCtl.text.trim()) ?? it["price"];
+                                      it["stock"] = int.tryParse(sCtl.text.trim()) ?? it["stock"];
+                                    });
+                                    setState(() {});
+                                    Navigator.pop(dCtx);
+                                  },
+                                  child: const Text("सेव करें"),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      TextButton.icon(
+                        icon: const Icon(Icons.delete, size: 16, color: Colors.red),
+                        label: const Text("डिलीट", style: TextStyle(fontSize: 11.5, color: Colors.red)),
+                        onPressed: () {
+                          setSheetState(() {
+                            AppState.marketplaceItems.remove(it);
+                          });
+                          setState(() {});
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      );
+    },
+  ),
+],
+                              
+],
                           ),
                         ),
                       );
@@ -5913,37 +6090,7 @@ Builder(
   ),
 ],
 if (st == "in_transit" && ord['sent15MinAlert'] != true) ...[
-  const SizedBox(height: 6),
-  Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      color: const Color(0xFFEFF6FF),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: const Color(0xFF2563EB)),
-    ),
-    child: const Text(
-      "🚚 कम्यूटर ने आपका ऑर्डर पिकअप कर लिया है और अब रास्ते में हैं! कृपया पिकअप पॉइंट के लिए तैयार रहें।",
-      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
-    ),
-  ),
-],
-if (ord['sent15MinAlert'] == true && st != "delivered") ...[
-  const SizedBox(height: 6),
-  Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      color: const Color(0xFFDCFCE7),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: const Color(0xFF16A34A)),
-    ),
-    child: const Text(
-      "🔔 कम्यूटर लगभग 15 मिनट में आपके डिलीवरी पॉइंट पर पहुँच रहे हैं! कृपया अपना मोबाइल व डिलीवरी कोड तैयार रखें।",
-      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
-    ),
-  ),
-],
+
                           // लाइव 4-स्टेप ट्रैकिंग व डिलीवरी तारीख बॉक्स
                       Builder(
                         builder: (_) {
@@ -6023,6 +6170,42 @@ const Row(
     Text("4. 15 मि.", style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold)),
     Text("5. डिलीवर", style: TextStyle(fontSize: 9.5)),
   ],
+),
+  const SizedBox(height: 8),
+Container(
+  width: double.infinity,
+  padding: const EdgeInsets.all(8),
+  decoration: BoxDecoration(
+    color: step == 5
+        ? const Color(0xFFDCFCE7)
+        : step == 4
+            ? const Color(0xFFFEF9C3)
+            : step == 3
+                ? const Color(0xFFEFF6FF)
+                : const Color(0xFFFFF7ED),
+    borderRadius: BorderRadius.circular(8),
+    border: Border.all(
+      color: step == 5
+          ? const Color(0xFF16A34A)
+          : step == 4
+              ? const Color(0xFFCA8A04)
+              : step == 3
+                  ? const Color(0xFF2563EB)
+                  : const Color(0xFFEA580C),
+    ),
+  ),
+  child: Text(
+    step == 5
+        ? "✅ आपका ऑर्डर सफलतापूर्वक डिलीवर हो चुका है!"
+        : step == 4
+            ? "🔔 कम्यूटर लगभग 15 मिनट में आपके डिलीवरी पॉइंट पर पहुँच रहे हैं! कृपया अपना मोबाइल व कोड तैयार रखें।"
+            : step == 3
+                ? "🚚 कम्यूटर ने आपका ऑर्डर पिकअप कर लिया है और अब रास्ते में हैं!"
+                : step == 2
+                    ? "📦 किसान ने आपका ऑर्डर स्वीकार (Accept) कर लिया है और पैकिंग हो गई है।"
+                    : "📝 आपका ऑर्डर बुक हो गया है! किसान द्वारा स्वीकार किए जाने की प्रतीक्षा है।",
+    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+  ),
 ),
                                 if (!isMiniOrder && !isHomeOrder && !isSelf && st != "delivered" && st != "cancelled") ...[
                                   const SizedBox(height: 5),
