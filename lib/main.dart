@@ -3249,7 +3249,7 @@ if (chosenSize.isNotEmpty && item["sizeStockMap"] is Map && (item["sizeStockMap"
                 bool allowCod = false;
                 final allClothSizes = ["S", "M", "L", "XL", "XXL", "XXXL", "18", "20", "22", "24", "26", "28", "30", "32", "34", "36", "38", "40"];
                 final Map sizeQtyControllers = {};
-                final List> colorVariants = []; // [{"name": "काला", "path": "..."}]
+                final List colorVariants = []; // [{"name": "काला", "path": "..."}]
                 
                 // 3 अनिवार्य इमेज स्लॉट (आगे, पीछे, क्लोज़-अप)
                 final List slotPaths = ["", "", ""];
@@ -4127,7 +4127,7 @@ if (isClothing || isBag) ...[
                                           slotPaths[1].toString(),
                                           slotPaths[2].toString(),
                                         ],
-                                        "colorVariants": List>.from(colorVariants),
+                                        "colorVariants": List.from(colorVariants),
                                           "isLiveGpsPhoto": slotLive[0] && slotLive[1] && slotLive[2],
                                       });
                                     });
