@@ -2544,8 +2544,16 @@ final Map displaySizes = (item["sizeStockMap"] is Map && (item["sizeStockMap"] a
         ? {"S": 1, "M": 1, "L": 1, "XL": 1}
         : {};
                       
-                      final String activeImgPath =
-                          allImgs.isNotEmpty ? allImgs[selectedImgIdx].toString() : "";
+                      final List cVariants = (item["colorVariants"] is List) ? (item["colorVariants"] as List) : [];
+final Map? selVariant = chosenColor.isNotEmpty
+    ? cVariants.cast().firstWhere(
+        (v) => (v?["name"] ?? "").toString() == chosenColor,
+        orElse: () => null,
+      )
+    : null;
+final String activeImgPath = (selVariant != null && (selVariant["path"] ?? "").toString().isNotEmpty)
+    ? selVariant["path"].toString()
+    : (allImgs.isNotEmpty ? allImgs[selectedImgIdx].toString() : "");
 
                       return DraggableScrollableSheet(
                         initialChildSize: 0.90,
@@ -2591,6 +2599,65 @@ final Map displaySizes = (item["sizeStockMap"] is Map && (item["sizeStockMap"] a
                                 ),
                               ),
 
+                            if (item["colorVariants"] is List && (item["colorVariants"] as List).isNotEmpty) ...[
+  const SizedBox(height: 8),
+  const Text(
+    "उपलब्ध कलर (फ़ोटो देखने के लिए टैप करें):",
+    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+  ),
+  const SizedBox(height: 6),
+  SizedBox(
+    height: 76,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      children: (item["colorVariants"] as List).map((cv) {
+        final String cName = (cv["name"] ?? "").toString();
+        final String cPath = (cv["path"] ?? "").toString();
+        final bool isSel = chosenColor == cName;
+        return GestureDetector(
+          onTap: () => setAdState(() {
+            chosenColor = cName;
+          }),
+          child: Container(
+            width: 62,
+            margin: const EdgeInsets.only(right: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isSel ? const Color(0xFF9F2089) : Colors.grey.shade300,
+                width: isSel ? 2.5 : 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                    child: cPath.isNotEmpty
+                        ? Image.file(File(cPath), width: 62, fit: BoxFit.cover)
+                        : const Icon(Icons.image, size: 24),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    cName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    ),
+  ),
+],
                               // अगर 1 से ज़्यादा फ़ोटो हैं तो नीचे थंबनेल स्विचर (आगे, पीछे, ज़ूम व्यू)
                               if (allImgs.length > 1) ...[
                                 const SizedBox(height: 8),
@@ -3182,7 +3249,8 @@ if (chosenSize.isNotEmpty && item["sizeStockMap"] is Map && (item["sizeStockMap"
                 bool allowCod = false;
                 final allClothSizes = ["S", "M", "L", "XL", "XXL", "XXXL", "18", "20", "22", "24", "26", "28", "30", "32", "34", "36", "38", "40"];
                 final Map sizeQtyControllers = {};
-
+                final List> colorVariants = []; // [{"name": "काला", "path": "..."}]
+                
                 // 3 अनिवार्य इमेज स्लॉट (आगे, पीछे, क्लोज़-अप)
                 final List slotPaths = ["", "", ""];
                 final List slotLive = [false, false, false];
@@ -3674,6 +3742,33 @@ Wrap(
     );
   }).toList(),
 ),
+   const SizedBox(height: 8),
+const Text(
+  "पैंट / जीन्स (कमर साइज़):",
+  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+),
+Wrap(
+  spacing: 6,
+  runSpacing: 6,
+  children: ["28", "30", "32", "34", "36", "38", "40", "42", "44"].map((sz) {
+    final String key = "Waist $sz";
+    final bool isTicked = sizeQtyControllers.containsKey(key);
+    return FilterChip(
+      label: Text(sz, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+      selected: isTicked,
+      selectedColor: const Color(0xFF15803D),
+      onSelected: (checked) {
+        setSheetState(() {
+          if (checked) {
+            sizeQtyControllers[key] = TextEditingController(text: "1");
+          } else {
+            sizeQtyControllers.remove(key);
+          }
+        });
+      },
+    );
+  }).toList(),
+),
                                       if (sizeQtyControllers.isNotEmpty) ...[
                                         const SizedBox(height: 8),
                                         const Text("📦 टिक की गई साइज़ के उपलब्ध पीस लिखें:",
@@ -3769,7 +3864,63 @@ if (isClothing || isBag) ...[
   ),
 ],
                               
-                              // फ़ूड, फ़्रूट्स, ब्यूटी व इलेक्ट्रॉनिक्स में एक्सपायरी / वारंटी डेट
+if (isClothing || isBag) ...[
+  const SizedBox(height: 8),
+  const Text(
+    "🎨 हर कलर की अलग फ़ोटो जोड़ें (बायर को नीचे कलर चार्ट में दिखेंगी):",
+    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF9F2089)),
+  ),
+  const SizedBox(height: 6),
+  Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: colorVariants.map((cv) {
+      return Chip(
+        avatar: (cv["path"] ?? "").isNotEmpty
+            ? CircleAvatar(backgroundImage: FileImage(File(cv["path"]!)))
+            : null,
+        label: Text(cv["name"] ?? "", style: const TextStyle(fontSize: 11)),
+        onDeleted: () => setSheetState(() => colorVariants.remove(cv)),
+      );
+    }).toList(),
+  ),
+  OutlinedButton.icon(
+    icon: const Icon(Icons.add_a_photo, size: 16),
+    label: const Text("➕ नया कलर और उसकी फ़ोटो जोड़ें", style: TextStyle(fontSize: 12)),
+    onPressed: () {
+      final cNameCtl = TextEditingController();
+      showDialog(
+        context: sCtx2,
+        builder: (dCtx) => AlertDialog(
+          title: const Text("कलर व उसकी फ़ोटो चुनें", style: TextStyle(fontSize: 14)),
+          content: TextField(
+            controller: cNameCtl,
+            decoration: const InputDecoration(labelText: "कलर का नाम (जैसे: काला, लाल, नेवी ब्लू)"),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text("रद्द करें")),
+            ElevatedButton(
+              onPressed: () async {
+                final cName = cNameCtl.text.trim();
+                if (cName.isEmpty) return;
+                final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 75);
+                if (picked != null) {
+                  setSheetState(() {
+                    colorVariants.add({"name": cName, "path": picked.path});
+                  });
+                }
+                Navigator.pop(dCtx);
+              },
+              child: const Text("फ़ोटो चुनें व जोड़ें"),
+            ),
+          ],
+        ),
+      );
+    },
+  ),
+],
+ 
+  // फ़ूड, फ़्रूट्स, ब्यूटी व इलेक्ट्रॉनिक्स में एक्सपायरी / वारंटी डेट
                               if (needsExpiry) ...[
                                 const SizedBox(height: 8),
                                 TextField(
@@ -3976,7 +4127,8 @@ if (isClothing || isBag) ...[
                                           slotPaths[1].toString(),
                                           slotPaths[2].toString(),
                                         ],
-                                        "isLiveGpsPhoto": slotLive[0] && slotLive[1] && slotLive[2],
+                                        "colorVariants": List>.from(colorVariants),
+                                          "isLiveGpsPhoto": slotLive[0] && slotLive[1] && slotLive[2],
                                       });
                                     });
                                     Navigator.pop(sCtx2);
@@ -5648,7 +5800,7 @@ Container(
 ),
                           const SizedBox(height: 6),
                           Text(
-                            "ऑर्डर/order #$ordId • स्थिति/status: ${st == 'delivered' ? '✅ डिलीवर पूर्ण/del complete' : (st == 'in_transit' ? '🚚 रास्ते में/on way' : '📦 पैक/packed')}",
+                            "ऑर्डर/order #$ordId • स्थिति/status: ${st == 'delivered' ? '✅ डिलीवर पूर्ण/del complete' : (ord['sent15MinAlert'] == true || st == 'near_15min') ? '⚠️ 15 मि. में पहुँच रहा है/15 Min Away' : (st == 'in_transit' ? '🚚 रास्ते में/on way' : '📦 पैक/packed')}",
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
                           ),
                           const SizedBox(height: 3),
@@ -5709,6 +5861,8 @@ Container(
 Builder(
   builder: (_) {
     final int step = (st == "delivered")
+    ? 5
+    : (ord['sent15MinAlert'] == true || st == "near_15min")
         ? 4
         : (st == "in_transit")
             ? 3
@@ -5757,26 +5911,67 @@ Builder(
           ),
           const SizedBox(height: 6),
           Row(
-            children: [
-              Expanded(child: Container(height: 4, color: step >= 1 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-              const SizedBox(width: 3),
-              Expanded(child: Container(height: 4, color: step >= 2 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-              const SizedBox(width: 3),
-              Expanded(child: Container(height: 4, color: step >= 3 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-              const SizedBox(width: 3),
-              Expanded(child: Container(height: 4, color: step >= 4 ? const Color(0xFF16A34A) : Colors.grey.shade300)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text("1. बुक/booked", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-              Text("2. पैक/Packed", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-              Text("3. रास्ते में/On Way", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-              Text("4. डिलीवर/delivered", style: TextStyle(fontSize: 9.5, color: Colors.black54)),
-            ],
-          ),
+  children: List.generate(5, (i) {
+    final bool done = (i + 1) <= step;
+    return Expanded(
+      child: Container(
+        height: 6,
+        margin: EdgeInsets.only(right: i < 4 ? 4 : 0),
+        decoration: BoxDecoration(
+          color: done ? const Color(0xFF16A34A) : Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+  }),
+),
+const SizedBox(height: 5),
+const Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    Text("1. बुक", style: TextStyle(fontSize: 9.5)),
+    Text("2. पैक", style: TextStyle(fontSize: 9.5)),
+    Text("3. रास्ते में", style: TextStyle(fontSize: 9.5)),
+    Text("4. 15 मि.", style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold)),
+    Text("5. डिलीवर", style: TextStyle(fontSize: 9.5)),
+  ],
+),
+const SizedBox(height: 6),
+Container(
+  width: double.infinity,
+  padding: const EdgeInsets.all(8),
+  decoration: BoxDecoration(
+    color: step == 5
+        ? const Color(0xFFDCFCE7)
+        : step == 4
+            ? const Color(0xFFFEF9C3)
+            : step == 3
+                ? const Color(0xFFEFF6FF)
+                : const Color(0xFFFFF7ED),
+    borderRadius: BorderRadius.circular(8),
+    border: Border.all(
+      color: step == 5
+          ? const Color(0xFF16A34A)
+          : step == 4
+              ? const Color(0xFFCA8A04)
+              : step == 3
+                  ? const Color(0xFF2563EB)
+                  : const Color(0xFFEA580C),
+    ),
+  ),
+  child: Text(
+    step == 5
+        ? "✅ आपका ऑर्डर सफलतापूर्वक डिलीवर हो चुका है।"
+        : step == 4
+            ? "⚠️ कम्यूटर लगभग 15 मिनट में आपके डिलीवरी पॉइंट पर पहुँच रहे हैं। कृपया अपना मोबाइल व कोड तैयार रखें।"
+            : step == 3
+                ? "🚚 कम्यूटर ने आपका ऑर्डर पिकअप कर लिया है और अब रास्ते में हैं।"
+                : step == 2
+                    ? "📦 किसान ने आपका ऑर्डर स्वीकार (Accept) कर लिया है और पैकिंग हो गई है।"
+                    : "📝 आपका ऑर्डर बुक हो गया है। किसान द्वारा स्वीकार किए जाने की प्रतीक्षा है।",
+    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+  ),
+),
         ],
       ),
     );
